@@ -12,3 +12,6 @@ C:\Users\micheleta\Desktop\HashGenerator\WindowsApplication1\obj\Release\HashGen
 C:\Users\micheleta\Desktop\HashGenerator\WindowsApplication1\obj\Release\HashGenerator.pdb
 C:\Users\micheleta\Desktop\HashGenerator\WindowsApplication1\obj\Release\HashGenerator.vbprojAssemblyReference.cache
 C:\Users\micheleta\Desktop\HashGenerator\WindowsApplication1\obj\Release\HashGenerator.vbproj.CoreCompileInputs.cache
+C:\Users\giuseppem\Documents\GitHub\HashGenerator\HashGenerator\WindowsApplication1\bin\Release\HashGenerator.exe.config
+C:\Users\giuseppem\Documents\GitHub\HashGenerator\HashGenerator\WindowsApplication1\obj\Release\HashGenerator.xml
+C:\Users\giuseppem\Documents\GitHub\HashGenerator\HashGenerator\WindowsApplication1\obj\Release\HashGenerator.pdb

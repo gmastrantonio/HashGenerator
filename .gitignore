@@ -84,3 +84,5 @@ NuGet.Config
 _Pvt_Extensions
 *.cache
 *.cache
+HashGenerator/WindowsApplication1/obj/Release/
+*.suo
