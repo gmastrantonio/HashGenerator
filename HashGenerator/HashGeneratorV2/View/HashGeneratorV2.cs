@@ -19,7 +19,7 @@ namespace HashGeneratorV2
         {
             InitializeComponent();
             hash = new Hash();
-            hash.FormClosing += Child_FormClosing;
+            hash.FormClosing += Child_FormClosing;            
         }
 
         private void btnHash_Click(object sender, EventArgs e)

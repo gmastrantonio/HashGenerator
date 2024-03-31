@@ -47,7 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controller\FolderSelector.cs" />
-    <Compile Include="Controller\HashGenerator.cs" />
+    <Compile Include="Controller\HashManager.cs" />
     <Compile Include="View\Hash.cs">
       <SubType>Form</SubType>
     </Compile>

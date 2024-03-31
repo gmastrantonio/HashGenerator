@@ -9,16 +9,18 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using TextBox = System.Windows.Forms.TextBox;
 
 namespace HashGeneratorV2
 {
     public partial class Hash : Form
     {
+        HashManager hashManager;
         public Hash()
         {
             InitializeComponent();
+            hashManager = new HashManager();
+            hashManager.HashGeneratedEvent += HashGeneratedEvent;
         }
         private void txtbx_MouseClick(object sender, MouseEventArgs e)
         {
@@ -36,13 +38,29 @@ namespace HashGeneratorV2
 
         private void btnGenerateHash_Click(object sender, EventArgs e)
         {
-            if (Directory.Exists(txtbxFirstFolder.Text))
+            if (bckgrndwrkHash.IsBusy)
             {
-                //generate hash
-            }else
-            {
-                MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist anymore!");
+                MessageBox.Show("Another elaboration is already in progress!");
             }
+            else
+            {
+                if (Directory.Exists(txtbxFirstFolder.Text))
+                {
+                    hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
+                    txtbxResult.Text = "";
+                    Tuple<string,string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
+                    bckgrndwrkHash.RunWorkerAsync(parameters);
+                }
+                else
+                {
+                    MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist anymore!");
+                }
+            }
+
+        }
+        private void bckgrndwrkHash_DoWork(object sender, DoWorkEventArgs e)
+        {
+            hashManager.CalculateHash(((Tuple<string,string>)e.Argument).Item1, ((Tuple<string, string>)e.Argument).Item2);
         }
 
         private void btnCompareHash_Click(object sender, EventArgs e)
@@ -50,6 +68,30 @@ namespace HashGeneratorV2
 
         }
 
+        private void OnAllHashGeneratedEvent()
+        {
+            hashManager.AllHashGeneratedEvent -= OnAllHashGeneratedEvent;
+            MessageBox.Show("Hash Generation Completed!");
+        }
 
+        private void HashGeneratedEvent(string path, string hash)
+        {
+            string addtext = "Path: " + path + " Hash: " + hash + "\n";                
+            if (txtbxResult.InvokeRequired)
+            {
+                txtbxResult.Invoke(new Action(() => txtbxResult.AppendText(addtext)));
+            }
+            else
+            {
+                txtbxResult.AppendText(addtext);
+            }
+        }
+
+
+
+        private string GetCheckedFilter()
+        {                    
+            return (chcklstbxFilterFile.CheckedItems.Count > 0) ? @String.Join("|",chcklstbxFilterFile.CheckedItems.Cast<string>().ToList()) : @"[^\\\/]+\.[^\\\/]+$";
+        }
     }
 }

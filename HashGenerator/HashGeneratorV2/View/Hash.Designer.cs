@@ -36,6 +36,10 @@ namespace HashGeneratorV2
             this.txtbxSecondFolder = new System.Windows.Forms.TextBox();
             this.btnGenerateHash = new System.Windows.Forms.Button();
             this.btnCompareHash = new System.Windows.Forms.Button();
+            this.txtbxResult = new System.Windows.Forms.RichTextBox();
+            this.bckgrndwrkHash = new System.ComponentModel.BackgroundWorker();
+            this.chcklstbxFilterFile = new System.Windows.Forms.CheckedListBox();
+            this.lblSelectExtension = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // txtbxFirstFolder
@@ -96,11 +100,49 @@ namespace HashGeneratorV2
             this.btnCompareHash.UseVisualStyleBackColor = true;
             this.btnCompareHash.Click += new System.EventHandler(this.btnCompareHash_Click);
             // 
+            // txtbxResult
+            // 
+            this.txtbxResult.Location = new System.Drawing.Point(588, 26);
+            this.txtbxResult.Name = "txtbxResult";
+            this.txtbxResult.ReadOnly = true;
+            this.txtbxResult.Size = new System.Drawing.Size(847, 647);
+            this.txtbxResult.TabIndex = 6;
+            this.txtbxResult.Text = "";
+            // 
+            // bckgrndwrkHash
+            // 
+            this.bckgrndwrkHash.DoWork += new System.ComponentModel.DoWorkEventHandler(this.bckgrndwrkHash_DoWork);
+            // 
+            // chcklstbxFilterFile
+            // 
+            this.chcklstbxFilterFile.FormattingEnabled = true;
+            this.chcklstbxFilterFile.Items.AddRange(new object[] {
+            "exe",
+            "bat",
+            "cmd",
+            "dll"});
+            this.chcklstbxFilterFile.Location = new System.Drawing.Point(12, 109);
+            this.chcklstbxFilterFile.Name = "chcklstbxFilterFile";
+            this.chcklstbxFilterFile.Size = new System.Drawing.Size(55, 64);
+            this.chcklstbxFilterFile.TabIndex = 7;
+            // 
+            // lblSelectExtension
+            // 
+            this.lblSelectExtension.AutoSize = true;
+            this.lblSelectExtension.Location = new System.Drawing.Point(12, 93);
+            this.lblSelectExtension.Name = "lblSelectExtension";
+            this.lblSelectExtension.Size = new System.Drawing.Size(86, 13);
+            this.lblSelectExtension.TabIndex = 8;
+            this.lblSelectExtension.Text = "Select Extension";
+            // 
             // Hash
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1447, 685);
+            this.Controls.Add(this.lblSelectExtension);
+            this.Controls.Add(this.chcklstbxFilterFile);
+            this.Controls.Add(this.txtbxResult);
             this.Controls.Add(this.btnCompareHash);
             this.Controls.Add(this.btnGenerateHash);
             this.Controls.Add(this.lblSecondFolder);
@@ -125,6 +167,9 @@ namespace HashGeneratorV2
         private System.Windows.Forms.TextBox txtbxSecondFolder;
         private System.Windows.Forms.Button btnGenerateHash;
         private System.Windows.Forms.Button btnCompareHash;
-
+        private System.Windows.Forms.RichTextBox txtbxResult;
+        private System.ComponentModel.BackgroundWorker bckgrndwrkHash;
+        private System.Windows.Forms.CheckedListBox chcklstbxFilterFile;
+        private System.Windows.Forms.Label lblSelectExtension;
     }
 }
