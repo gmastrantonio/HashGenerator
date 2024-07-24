@@ -39,18 +39,17 @@ namespace HashGeneratorV2.Controller
             List<string> listpath = Directory.EnumerateFiles(path)
             .Where(f => regexSearchPattern.IsMatch(f))
             .ToList();
-            String[] directorypath = Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly);           
+            String[] directorypath = Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly);
+            
+            Parallel.ForEach(directorypath, currentPath => tasksPool.Add(HashPath(currentPath)));
+            Parallel.ForEach(listpath, currentPath => generateHash(currentPath));
+        }
 
-            foreach (string directory in directorypath)
-            {
-                tasksPool.Add(HashPath(directory));
-            }
-            foreach (String actualPath in listpath)
-            {
-                byte[] hash = CalculateSHA256(System.IO.File.ReadAllBytes(actualPath));
-                string hashString = ByteArrayToString(hash);
-                HashGeneratedEvent(actualPath, hashString);
-            }                
+        private void generateHash(string currentPath)
+        {
+            byte[] hash = CalculateSHA256(System.IO.File.ReadAllBytes(currentPath));
+            string hashString = ByteArrayToString(hash);
+            HashGeneratedEvent(currentPath, hashString);
         }
 
         private byte[] CalculateSHA256(byte[] input)
