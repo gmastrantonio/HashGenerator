@@ -14,10 +14,10 @@ Option Explicit On
 
 Namespace My
     
-    'NOTA: il file è generato automaticamente e non può essere modificato direttamente. Per effettuare modifiche
-    ' o se vengono rilevati errori di compilazione nel file, andare alla Progettazione progetti
-    ' (aprire le proprietà del progetto o fare doppio clic sul nodo Progetto in
-    ' Esplora soluzioni) ed effettuare le modifiche nella scheda Applicazione.
+    'NOTA: questo file è generato automaticamente e non può essere modificato direttamente. Per apportare modifiche
+    ' o se vengono rilevati errori di compilazione nel file, passare a Creazione progetti
+    ' (aprire le proprietà del progetto o fare doppio clic sul nodo Progetti personali in
+    ' Esplora soluzioni) e apportare le modifiche nella scheda Applicazione.
     '
     Partial Friend Class MyApplication
         
@@ -34,5 +34,11 @@ Namespace My
         Protected Overrides Sub OnCreateMainForm()
             Me.MainForm = Global.HashGenerator.InitMenu
         End Sub
+        
+        <Global.System.Diagnostics.DebuggerStepThroughAttribute()>  _
+        Protected Overrides Function OnInitialize(ByVal commandLineArgs As System.Collections.ObjectModel.ReadOnlyCollection(Of String)) As Boolean
+            Me.MinimumSplashScreenDisplayTime = 0
+            Return MyBase.OnInitialize(commandLineArgs)
+        End Function
     End Class
 End Namespace
