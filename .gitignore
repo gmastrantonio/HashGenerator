@@ -86,3 +86,4 @@ _Pvt_Extensions
 *.cache
 HashGenerator/WindowsApplication1/obj/Release/
 *.suo
+/HashGenerator/WindowsApplication1/obj/Debug/
