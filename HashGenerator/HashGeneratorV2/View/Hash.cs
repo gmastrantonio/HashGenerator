@@ -91,7 +91,7 @@ namespace HashGeneratorV2
 
         private string GetCheckedFilter()
         {                    
-            return (chcklstbxFilterFile.CheckedItems.Count > 0) ? @String.Join("|",chcklstbxFilterFile.CheckedItems.Cast<string>().ToList()) : @"[^\\\/]+\.[^\\\/]+$";
+            return (chcklstbxFilterFile.CheckedItems.Count > 0) ? "^.*\\.(" + @String.Join("|",chcklstbxFilterFile.CheckedItems.Cast<string>().ToList())+")$" : @"[^\\\/]+\.[^\\\/]+$";
         }
     }
 }
