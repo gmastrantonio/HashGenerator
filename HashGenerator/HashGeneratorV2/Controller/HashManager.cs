@@ -33,22 +33,31 @@ namespace HashGeneratorV2.Controller
             AllHashGeneratedEvent();
         }
 
-        async public Task HashPath(string path)
+        public Task HashPath(string path)
         {
             //String[] listpath = Directory.GetFiles(path, "*.*", SearchOption.TopDirectoryOnly); EnumerateFiles is faster
             List<string> listpath = Directory.EnumerateFiles(path)
             .Where(f => regexSearchPattern.IsMatch(f))
             .ToList();
-            String[] directorypath = Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly);
+            string[] directorypath = Directory.GetDirectories(path, "*", SearchOption.TopDirectoryOnly);
             
             Parallel.ForEach(directorypath, currentPath => tasksPool.Add(HashPath(currentPath)));
             Parallel.ForEach(listpath, currentPath => generateHash(currentPath));
+            return Task.CompletedTask;
         }
 
         private void generateHash(string currentPath)
         {
-            byte[] hash = CalculateSHA256(System.IO.File.ReadAllBytes(currentPath));
-            string hashString = ByteArrayToString(hash);
+            string hashString = String.Empty;
+            try
+            {
+                byte[] hash = CalculateSHA256(System.IO.File.ReadAllBytes(currentPath));
+                hashString = ByteArrayToString(hash);
+            }
+            catch (Exception ex)
+            {
+                hashString = ex.Message;
+            }
             HashGeneratedEvent(currentPath, hashString);
         }
 
