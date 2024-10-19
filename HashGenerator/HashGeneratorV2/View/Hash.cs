@@ -10,17 +10,17 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
 using TextBox = System.Windows.Forms.TextBox;
+using HashGeneratorV2.Model;
 
 namespace HashGeneratorV2
 {
     public partial class Hash : Form
     {
-        HashManager hashManager;
+        HashManagerGenerator hashManager;
         public Hash()
         {
             InitializeComponent();
-            hashManager = new HashManager();
-            hashManager.HashGeneratedEvent += HashGeneratedEvent;
+            hashManager = new HashManagerGenerator();
         }
         private void txtbx_MouseClick(object sender, MouseEventArgs e)
         {
@@ -47,6 +47,7 @@ namespace HashGeneratorV2
                 if (Directory.Exists(txtbxFirstFolder.Text))
                 {
                     hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
+                    hashManager.FileHashGeneratedEvent += Writetxtbx;
                     txtbxResult.Text = "";
                     Tuple<string,string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
                     bckgrndwrkHash.RunWorkerAsync(parameters);
@@ -68,25 +69,23 @@ namespace HashGeneratorV2
 
         }
 
-        private void OnAllHashGeneratedEvent()
+        private void OnAllHashGeneratedEvent(FolderStructure folderStructure)
         {
             hashManager.AllHashGeneratedEvent -= OnAllHashGeneratedEvent;
+            hashManager.FileHashGeneratedEvent -= Writetxtbx;
             MessageBox.Show("Hash Generation Completed!");
         }
-
-        private void HashGeneratedEvent(string path, string hash)
+        private void Writetxtbx(string text)
         {
-            string addtext = "Path: " + path + " Hash: " + hash + "\n";                
             if (txtbxResult.InvokeRequired)
             {
-                txtbxResult.Invoke(new Action(() => txtbxResult.AppendText(addtext)));
+                txtbxResult.Invoke(new Action(() => txtbxResult.AppendText(text)));
             }
             else
             {
-                txtbxResult.AppendText(addtext);
+                txtbxResult.AppendText(text);
             }
         }
-
 
 
         private string GetCheckedFilter()

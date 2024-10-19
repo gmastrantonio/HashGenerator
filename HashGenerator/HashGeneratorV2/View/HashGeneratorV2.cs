@@ -13,7 +13,6 @@ namespace HashGeneratorV2
     public partial class HashGeneratorV2 : Form
     {
         Hash hash;
-        public event EventHandler ThresholdReached;
 
         public HashGeneratorV2()
         {
