@@ -47,7 +47,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Controller\FolderSelector.cs" />
-    <Compile Include="Controller\HashManager.cs" />
+    <Compile Include="Controller\HashManagerGenerator.cs" />
+    <Compile Include="Model\FileStructure.cs" />
+    <Compile Include="Model\FolderStructure.cs" />
     <Compile Include="View\Hash.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -90,8 +92,6 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Model\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
