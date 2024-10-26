@@ -43,8 +43,8 @@ namespace HashGeneratorV2.Controller
         private void getSubElements(FolderStructure currentFolder)
         {
             //String[] listpath = Directory.GetFiles(path, "*.*", SearchOption.TopDirectoryOnly); EnumerateFiles is faster
-            //get all folder
-            string[] directoryspath = Directory.GetDirectories(currentFolder.name, "*", SearchOption.TopDirectoryOnly);
+            //get all 
+            IEnumerable<string> directoryspath = Directory.EnumerateDirectories(currentFolder.name);
             foreach (string directory in directoryspath)
             {
                 currentFolder.childrenFolder.Add(new FolderStructure(directory));
@@ -55,9 +55,8 @@ namespace HashGeneratorV2.Controller
         private Task elaborateFiles(FolderStructure currentFolder)
         {
             //get all files filtered
-            List<string> filesList = Directory.EnumerateFiles(currentFolder.name)
-            .Where(f => regexSearchPattern.IsMatch(f))
-            .ToList();
+            IEnumerable<string> filesList = Directory.EnumerateFiles(currentFolder.name)
+             .Where(f => regexSearchPattern.IsMatch(f));
             foreach (string fileFullName in filesList)
             {
                 currentFolder.files.Add(new FileStructure(fileFullName));
