@@ -38,14 +38,10 @@ namespace HashGeneratorV2
 
         private void btnGenerateHash_Click(object sender, EventArgs e)
         {
-            if (bckgrndwrkHash.IsBusy)
-            {
-                MessageBox.Show("Another elaboration is already in progress!");
-            }
-            else
-            {
                 if (Directory.Exists(txtbxFirstFolder.Text))
                 {
+                    btnCompareHash.Enabled = false;
+                    btnGenerateHash.Enabled = false;
                     hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
                     hashManager.FileHashGeneratedEvent += Writetxtbx;
                     txtbxResult.Text = "";
@@ -54,9 +50,8 @@ namespace HashGeneratorV2
                 }
                 else
                 {
-                    MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist anymore!");
+                    MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist!");
                 }
-            }
 
         }
         private void bckgrndwrkHash_DoWork(object sender, DoWorkEventArgs e)
