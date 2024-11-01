@@ -25,15 +25,8 @@ namespace HashGeneratorV2
         private void txtbx_MouseClick(object sender, MouseEventArgs e)
         {
             ((TextBox)sender).Text = FolderSelector.SelectFolder();
-            if (!string.IsNullOrEmpty(txtbxFirstFolder.Text))
-            {
-                btnGenerateHash.Enabled = true;
-                if (!string.IsNullOrEmpty(txtbxSecondFolder.Text))
-                {
-                    btnCompareHash.Enabled = true;
-
-                }
-            }
+            btnGenerateHash.Enabled = !String.IsNullOrEmpty(txtbxFirstFolder.Text);
+            btnCompareHash.Enabled = !String.IsNullOrEmpty(txtbxFirstFolder.Text) && !String.IsNullOrEmpty(txtbxSecondFolder.Text); 
         }
 
         private void btnGenerateHash_Click(object sender, EventArgs e)
