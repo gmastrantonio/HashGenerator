@@ -55,7 +55,7 @@ namespace HashGeneratorV2.Controller
         private Task elaborateFiles(FolderStructure currentFolder)
         {
             //get all files filtered
-            IEnumerable<string> filesList = Directory.EnumerateFiles(currentFolder.name);
+            IEnumerable<string> filesList = getFiles(currentFolder.name);
             foreach (string fileFullName in filesList)
             {
                 currentFolder.files.Add(new FileStructure(fileFullName));
