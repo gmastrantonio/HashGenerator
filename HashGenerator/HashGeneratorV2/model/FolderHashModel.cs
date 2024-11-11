@@ -8,16 +8,16 @@ using System.Threading.Tasks;
 
 namespace HashGeneratorV2.Model
 {
-    internal class FolderStructure
+    internal class FolderHashModel
     {
         public string name { get; private set; }
-        public List<FileStructure> files;
-        public List<FolderStructure> childrenFolder;
-        public FolderStructure(string Name)
+        public List<FileHashModel> files;
+        public List<FolderHashModel> childrenFolder;
+        public FolderHashModel(string Name)
         {
             this.name = Name;
-            childrenFolder = new List<FolderStructure>();
-            files = new List<FileStructure>();
+            childrenFolder = new List<FolderHashModel>();
+            files = new List<FileHashModel>();
         }
 
         public string getFolderDetailsStr()

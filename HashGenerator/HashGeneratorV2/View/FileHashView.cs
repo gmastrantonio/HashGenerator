@@ -14,17 +14,17 @@ using HashGeneratorV2.Model;
 
 namespace HashGeneratorV2
 {
-    public partial class Hash : Form
+    public partial class FileHashView : Form
     {
-        HashManagerGenerator hashManager;
-        public Hash()
+        FileHashController hashManager;
+        public FileHashView()
         {
             InitializeComponent();
-            hashManager = new HashManagerGenerator();
+            hashManager = new FileHashController();
         }
         private void txtbx_MouseClick(object sender, MouseEventArgs e)
         {
-            ((TextBox)sender).Text = FolderSelector.SelectFolder();
+            ((TextBox)sender).Text = FolderSelectorController.SelectFolder();
             btnGenerateHash.Enabled = !String.IsNullOrEmpty(txtbxFirstFolder.Text);
             btnCompareHash.Enabled = !String.IsNullOrEmpty(txtbxFirstFolder.Text) && !String.IsNullOrEmpty(txtbxSecondFolder.Text); 
         }
@@ -59,7 +59,7 @@ namespace HashGeneratorV2
 
         }
 
-        private void OnAllHashGeneratedEvent(FolderStructure folderStructure)
+        private void OnAllHashGeneratedEvent(FolderHashModel folderStructure)
         {
             hashManager.AllHashGeneratedEvent -= OnAllHashGeneratedEvent;
             hashManager.FileHashGeneratedEvent -= Writetxtbx;

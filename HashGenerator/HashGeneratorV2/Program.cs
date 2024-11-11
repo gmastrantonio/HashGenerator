@@ -17,7 +17,7 @@ namespace HashGeneratorV2
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new HashGeneratorV2());
+            Application.Run(new MainView());
         }
     }
 }
