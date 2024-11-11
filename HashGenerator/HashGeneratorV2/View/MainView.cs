@@ -10,14 +10,14 @@ using System.Windows.Forms;
 
 namespace HashGeneratorV2
 {
-    public partial class HashGeneratorV2 : Form
+    public partial class MainView : Form
     {
-        Hash hash;
+        FileHashView hash;
 
-        public HashGeneratorV2()
+        public MainView()
         {
             InitializeComponent();
-            hash = new Hash();
+            hash = new FileHashView();
             hash.FormClosing += Child_FormClosing;            
         }
 

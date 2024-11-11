@@ -1,6 +1,6 @@
 ﻿namespace HashGeneratorV2
 {
-    partial class HashGeneratorV2
+    partial class MainView
     {
         /// <summary>
         /// Variabile di progettazione necessaria.

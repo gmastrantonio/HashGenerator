@@ -2,7 +2,7 @@
 
 namespace HashGeneratorV2
 {
-    partial class Hash
+    partial class FileHashView
     {
         /// <summary>
         /// Required designer variable.

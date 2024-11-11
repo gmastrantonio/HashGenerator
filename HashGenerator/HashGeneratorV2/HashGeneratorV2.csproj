@@ -46,29 +46,29 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Controller\FolderSelector.cs" />
-    <Compile Include="Controller\HashManagerGenerator.cs" />
-    <Compile Include="Model\FileStructure.cs" />
-    <Compile Include="Model\FolderStructure.cs" />
-    <Compile Include="View\Hash.cs">
+    <Compile Include="Controller\FolderSelectorController.cs" />
+    <Compile Include="Controller\FileHashController.cs" />
+    <Compile Include="Model\FileHashModel.cs" />
+    <Compile Include="Model\FolderHashModel.cs" />
+    <Compile Include="View\FileHashView.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="View\Hash.Designer.cs">
-      <DependentUpon>Hash.cs</DependentUpon>
+    <Compile Include="View\FileHashView.Designer.cs">
+      <DependentUpon>FileHashView.cs</DependentUpon>
     </Compile>
-    <Compile Include="View\HashGeneratorV2.cs">
+    <Compile Include="View\MainView.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="View\HashGeneratorV2.Designer.cs">
-      <DependentUpon>HashGeneratorV2.cs</DependentUpon>
+    <Compile Include="View\MainView.Designer.cs">
+      <DependentUpon>MainView.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="View\Hash.resx">
-      <DependentUpon>Hash.cs</DependentUpon>
+    <EmbeddedResource Include="View\FileHashView.resx">
+      <DependentUpon>FileHashView.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="View\HashGeneratorV2.resx">
-      <DependentUpon>HashGeneratorV2.cs</DependentUpon>
+    <EmbeddedResource Include="View\MainView.resx">
+      <DependentUpon>MainView.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>

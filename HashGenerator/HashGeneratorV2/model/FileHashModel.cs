@@ -7,13 +7,13 @@ using System.IO;
 
 namespace HashGeneratorV2.Model
 {
-    internal class FileStructure
+    internal class FileHashModel
     {
         public string name { get; set; }
         public string Fullname { get; set; }
         public string hash { get; set; }
         public string folder { get; set; }
-        public FileStructure(string name)
+        public FileHashModel(string name)
         {
             if (File.Exists(name)){
                 this.name = Path.GetFileName(name);
