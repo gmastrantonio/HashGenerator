@@ -33,22 +33,19 @@ namespace HashGeneratorV2
         {
             if (bckgrndwrkHash.IsBusy)
             {
-                MessageBox.Show("Another elaboration is already in progress!");
+                MessageBox.Show("Another task already in progress!");
+            }
+            else if (Directory.Exists(txtbxFirstFolder.Text))
+            {
+                hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
+                hashManager.FileHashGeneratedEvent += Writetxtbx;
+                txtbxResult.Text = "";
+                Tuple<string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
+                bckgrndwrkHash.RunWorkerAsync(parameters);
             }
             else
             {
-                if (Directory.Exists(txtbxFirstFolder.Text))
-                {
-                    hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
-                    hashManager.FileHashGeneratedEvent += Writetxtbx;
-                    txtbxResult.Text = "";
-                    Tuple<string,string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
-                    bckgrndwrkHash.RunWorkerAsync(parameters);
-                }
-                else
-                {
-                    MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist anymore!");
-                }
+                MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist!");
             }
 
         }

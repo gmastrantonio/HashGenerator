@@ -11,18 +11,26 @@ namespace HashGeneratorV2.Model
     {
         public string name { get; set; }
         public string Fullname { get; set; }
-
         public string hash { get; set; }
         public string folder { get; set; }
         public FileStructure(string name)
         {
-            this.name = Path.GetFileName(name);
-            this.Fullname = name;
-            this.folder = Path.GetDirectoryName(name);
-            this.hash = generateHash(this.Fullname);
+            if (File.Exists(name)){
+                this.name = Path.GetFileName(name);
+                this.Fullname = name;
+                this.folder = Path.GetDirectoryName(name);
+                this.hash = generateHash(this.Fullname);
+            }
+            else
+            {
+                this.name = Path.GetFileName(name);
+                this.Fullname = name;
+                this.folder = Path.GetDirectoryName(name);
+                this.hash = "!!Error generating hash!!";
+            }
         }
 
-        private string generateHash(string currentPath)
+            private string generateHash(string currentPath)
         {
             string hashString = String.Empty;
             try
