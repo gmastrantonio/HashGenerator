@@ -14,20 +14,20 @@ using HashGeneratorV2.Model;
 
 namespace HashGeneratorV2.Controller
 {
-    class HashManagerGenerator
+    class FileHashController
     {
-        public delegate void AllHashGenerated(FolderStructure folderStructure);
+        public delegate void AllHashGenerated(FolderHashModel folderStructure);
         public event AllHashGenerated AllHashGeneratedEvent;
         public delegate void FileHashGenerated(string text);
         public event FileHashGenerated FileHashGeneratedEvent;
         List<Task> tasksPool;
         Regex regexSearchPattern;
-        FolderStructure folderStructure;
+        FolderHashModel folderStructure;
         async public void CalculateHash(string path, string searchpattern)
         {
             tasksPool = new List<Task>();
             regexSearchPattern = new Regex(searchpattern, RegexOptions.IgnoreCase);
-            folderStructure = new FolderStructure(path);
+            folderStructure = new FolderHashModel(path);
             tasksPool.Add(HashPath());
             await Task.WhenAll(tasksPool);
             tasksPool.Add(GetAllDetailsTask(folderStructure));
@@ -40,38 +40,38 @@ namespace HashGeneratorV2.Controller
             getSubElements(folderStructure);
             return Task.CompletedTask;
         }
-        private void getSubElements(FolderStructure currentFolder)
+        private void getSubElements(FolderHashModel currentFolder)
         {
             //String[] listpath = Directory.GetFiles(path, "*.*", SearchOption.TopDirectoryOnly); EnumerateFiles is faster
             //get all 
             IEnumerable<string> directoryspath = Directory.EnumerateDirectories(currentFolder.name);
             foreach (string directory in directoryspath)
             {
-                currentFolder.childrenFolder.Add(new FolderStructure(directory));
+                currentFolder.childrenFolder.Add(new FolderHashModel(directory));
                 tasksPool.Add(elaborateFiles(currentFolder.childrenFolder.Last()));
                 getSubElements(currentFolder.childrenFolder.Last());
             }
         }
-        private Task elaborateFiles(FolderStructure currentFolder)
+        private Task elaborateFiles(FolderHashModel currentFolder)
         {
             //get all files filtered
             IEnumerable<string> filesList = Directory.EnumerateFiles(currentFolder.name)
              .Where(f => regexSearchPattern.IsMatch(f));
             foreach (string fileFullName in filesList)
             {
-                currentFolder.files.Add(new FileStructure(fileFullName));
+                currentFolder.files.Add(new FileHashModel(fileFullName));
             }
 
             return Task.CompletedTask;
         }
 
-        private Task GetAllDetailsTask(FolderStructure folderStructure)
+        private Task GetAllDetailsTask(FolderHashModel folderStructure)
         {
             GetAllDetail(folderStructure);
             return Task.CompletedTask;
         }
 
-        private void GetAllDetail(FolderStructure folderStructure)
+        private void GetAllDetail(FolderHashModel folderStructure)
         {
             string text = string.Empty;
             foreach (var file in folderStructure.files)

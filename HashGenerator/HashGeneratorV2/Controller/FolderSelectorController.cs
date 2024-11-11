@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace HashGeneratorV2.Controller
 {
-    public static class FolderSelector
+    public static class FolderSelectorController
     {
         public static string SelectFolder()
         {
