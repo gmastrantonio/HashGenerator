@@ -31,20 +31,22 @@ namespace HashGeneratorV2
 
         private void btnGenerateHash_Click(object sender, EventArgs e)
         {
-                if (Directory.Exists(txtbxFirstFolder.Text))
-                {
-                    btnCompareHash.Enabled = false;
-                    btnGenerateHash.Enabled = false;
-                    hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
-                    hashManager.FileHashGeneratedEvent += Writetxtbx;
-                    txtbxResult.Text = "";
-                    Tuple<string,string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
-                    bckgrndwrkHash.RunWorkerAsync(parameters);
-                }
-                else
-                {
-                    MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist!");
-                }
+            if (bckgrndwrkHash.IsBusy)
+            {
+                MessageBox.Show("Another task already in progress!");
+            }
+            else if (Directory.Exists(txtbxFirstFolder.Text))
+            {
+                hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
+                hashManager.FileHashGeneratedEvent += Writetxtbx;
+                txtbxResult.Text = "";
+                Tuple<string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
+                bckgrndwrkHash.RunWorkerAsync(parameters);
+            }
+            else
+            {
+                MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " don't exist!");
+            }
 
         }
         private void bckgrndwrkHash_DoWork(object sender, DoWorkEventArgs e)
