@@ -11,12 +11,15 @@ using System.Windows.Forms;
 using System.IO;
 using TextBox = System.Windows.Forms.TextBox;
 using HashGeneratorV2.Model;
+using HashGeneratorV2.Model.Interfaces;
 
 namespace HashGeneratorV2
 {
     public partial class FileHashView : Form
     {
         FileHashController hashManager;
+        IFolderHashModel folderHashModel;
+        IFolderHashModel folderHashModelCompare;
         public FileHashView()
         {
             InitializeComponent();
@@ -37,8 +40,6 @@ namespace HashGeneratorV2
             }
             else if (Directory.Exists(txtbxFirstFolder.Text))
             {
-                hashManager.AllHashGeneratedEvent += OnAllHashGeneratedEvent;
-                hashManager.FileHashGeneratedEvent += Writetxtbx;
                 txtbxResult.Text = "";
                 Tuple<string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
                 bckgrndwrkHash.RunWorkerAsync(parameters);
@@ -51,19 +52,14 @@ namespace HashGeneratorV2
         }
         private void bckgrndwrkHash_DoWork(object sender, DoWorkEventArgs e)
         {
-            hashManager.CalculateHash(((Tuple<string,string>)e.Argument).Item1, ((Tuple<string, string>)e.Argument).Item2);
+            folderHashModel = hashManager.CalculateHash(((Tuple<string,string>)e.Argument).Item1, ((Tuple<string, string>)e.Argument).Item2).Result;
+            folderHashModel.GetResults(Writetxtbx);
+            MessageBox.Show("Hash generation completed!");
         }
 
         private void btnCompareHash_Click(object sender, EventArgs e)
         {
 
-        }
-
-        private void OnAllHashGeneratedEvent(FolderHashModel folderStructure)
-        {
-            hashManager.AllHashGeneratedEvent -= OnAllHashGeneratedEvent;
-            hashManager.FileHashGeneratedEvent -= Writetxtbx;
-            MessageBox.Show("Hash Generation Completed!");
         }
         private void Writetxtbx(string text)
         {
