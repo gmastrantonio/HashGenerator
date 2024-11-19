@@ -4,29 +4,38 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.IO;
+using HashGeneratorV2.Model.Interfaces;
 
 namespace HashGeneratorV2.Model
 {
-    internal class FileHashModel
+    internal class FileHashModel: IFileHashModel
     {
-        public string name { get; set; }
-        public string Fullname { get; set; }
-        public string hash { get; set; }
-        public string folder { get; set; }
-        public FileHashModel(string name)
+        private string _name;
+        public string Name { get => _name; }
+
+        private string _fullName;
+        public string Fullname { get => _fullName; }
+
+        private string _folder;
+        public string Folder { get => _folder; }
+
+        private string _hash;
+        public string Hash { get => _hash; }
+
+        public FileHashModel(string fullName)
         {
-            if (File.Exists(name)){
-                this.name = Path.GetFileName(name);
-                this.Fullname = name;
-                this.folder = Path.GetDirectoryName(name);
-                this.hash = generateHash(this.Fullname);
+            if (File.Exists(fullName)){
+                _name = Path.GetFileName(fullName);
+                _fullName = fullName;
+                _folder = Path.GetDirectoryName(fullName);
+                _hash = generateHash(this.Fullname);
             }
             else
             {
-                this.name = Path.GetFileName(name);
-                this.Fullname = name;
-                this.folder = Path.GetDirectoryName(name);
-                this.hash = "!!Error generating hash!!";
+                _name = Path.GetFileName(fullName);
+                _fullName = fullName;
+                _folder = Path.GetDirectoryName(fullName);
+                _hash = "!!Error generating hash!!";
             }
         }
 

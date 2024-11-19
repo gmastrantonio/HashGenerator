@@ -50,6 +50,8 @@
     <Compile Include="Controller\FileHashController.cs" />
     <Compile Include="Model\FileHashModel.cs" />
     <Compile Include="Model\FolderHashModel.cs" />
+    <Compile Include="Model\Interfaces\IFileHashModel.cs" />
+    <Compile Include="Model\Interfaces\IFolderHashModel.cs" />
     <Compile Include="View\FileHashView.cs">
       <SubType>Form</SubType>
     </Compile>

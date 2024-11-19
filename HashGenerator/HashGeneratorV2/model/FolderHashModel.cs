@@ -4,35 +4,115 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using HashGeneratorV2.Model.Interfaces;
+using System.IO;
+using System.Windows.Forms;
 
 namespace HashGeneratorV2.Model
 {
-    internal class FolderHashModel
+    internal class FolderHashModel : IFolderHashModel
     {
-        public string name { get; private set; }
-        public List<FileHashModel> files;
-        public List<FolderHashModel> childrenFolder;
-        public FolderHashModel(string Name)
+        public string Name { get; private set; }
+        public List<IFileHashModel> files { get; set; }
+        public List<IFolderHashModel> childrenFolder { get; set; }
+
+        const string DEFAULT_SEARCH = @"[^\\\/]+\.[^\\\/]+$";
+        private Regex regexSearchPattern { 
+            get =>  _elabRegexSearchPattern; 
+            set {   _elabRegexSearchPattern = value;
+                    _rawRegexSearchPattern = value.ToString();
+            } 
+        }
+        private string _rawRegexSearchPattern = DEFAULT_SEARCH;
+        private Regex _elabRegexSearchPattern = new Regex(DEFAULT_SEARCH, RegexOptions.IgnoreCase);
+
+        List<Task> tasksPool;
+        public FolderHashModel(string name, string regexSearchPattern = DEFAULT_SEARCH)
         {
-            this.name = Name;
-            childrenFolder = new List<FolderHashModel>();
-            files = new List<FileHashModel>();
+            Name = name;
+            this.regexSearchPattern = new Regex(regexSearchPattern, RegexOptions.IgnoreCase);
+            childrenFolder = new List<IFolderHashModel>();
+            files = new List<IFileHashModel>();
+            tasksPool = new List<Task>();
+        }
+        public void Init()
+        {
+            getSubElements(this);
         }
 
-        public string getFolderDetailsStr()
+        private void getSubElements(IFolderHashModel currentFolder)
         {
-            string folderDetailsStr = string.Empty;
-            foreach (var item in childrenFolder)
+            //String[] listpath = Directory.GetFiles(path, "*.*", SearchOption.TopDirectoryOnly); EnumerateFiles is faster
+            //get all folders
+            IEnumerable<string> directoryspath = getFolders(currentFolder.Name);
+            foreach (string directory in directoryspath)
             {
-                folderDetailsStr += name + item.name + "\n";
+                currentFolder.childrenFolder.Add(new FolderHashModel(directory, _rawRegexSearchPattern));
+                tasksPool.Add(elaborateFiles(currentFolder.childrenFolder.Last()));
+                getSubElements(currentFolder.childrenFolder.Last());
             }
-            foreach (var item in files)
+        }
+        private Task elaborateFiles(IFolderHashModel currentFolder)
+        {
+            //get all files filtered
+            IEnumerable<string> filesList = getFiles(currentFolder.Name);
+            foreach (string fileFullName in filesList)
             {
-                folderDetailsStr += name + item.name+"\n";
+                currentFolder.files.Add(new FileHashModel(fileFullName));
             }
-            return folderDetailsStr;
+
+            return Task.CompletedTask;
+        }
+
+        public void GetResults(Action<string> callback)
+        {
+            GetResults(this, callback);
+        }
+
+        private void GetResults(IFolderHashModel folderStructure, Action<string> callback)
+        {
+            string text = string.Empty;
+            foreach (var file in folderStructure.files)
+            {
+                 callback(file.Fullname + "       Hash:" + file.Hash + "\n");
+            }
+            foreach (var currentFolder in folderStructure.childrenFolder)
+            {
+                GetResults(currentFolder, callback);
+            }
+        }
+
+        private IEnumerable<string> getFiles(string folder)
+        {
+            IEnumerable<string> files = new List<string>();
+            try
+            {
+                files = Directory.EnumerateFiles(folder)
+                            .Where(f => regexSearchPattern.IsMatch(f));
+            }
+            catch (Exception e)
+            {
+                if (files.Count() == 0)
+                {
+                    files.Concat(new string[] { e.Message });
+                }
+            }
+            return files;
+        }
+
+        private IEnumerable<string> getFolders(string folder)
+        {
+            IEnumerable<string> folders = new List<string>();
+            try
+            {
+                folders = Directory.EnumerateDirectories(folder);
+            }
+            catch { }
+            return folders;
         }
     }
 }
+
 
