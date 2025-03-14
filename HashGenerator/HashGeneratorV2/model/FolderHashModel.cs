@@ -1,15 +1,10 @@
-﻿using Microsoft.SqlServer.Server;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HashGeneratorV2.Model.Interfaces;
 using System.IO;
-using System.Windows.Forms;
-
 namespace HashGeneratorV2.Model
 {
     internal class FolderHashModel : IFolderHashModel
@@ -37,6 +32,7 @@ namespace HashGeneratorV2.Model
             files = new List<IFileHashModel>();
             tasksPool = new List<Task>();
         }
+        public FolderHashModel() { }
         public void Init()
         {
             getSubElements(this);
