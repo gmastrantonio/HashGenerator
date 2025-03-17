@@ -39,6 +39,7 @@ namespace HashGeneratorV2.Model
         }
         public void Init()
         {
+            tasksPool.Add(elaborateFiles(this));
             getSubElements(this);
         }
 
