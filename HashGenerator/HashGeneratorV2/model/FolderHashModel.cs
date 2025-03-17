@@ -35,6 +35,7 @@ namespace HashGeneratorV2.Model
         public FolderHashModel() { }
         public void Init()
         {
+            tasksPool.Add(elaborateFiles(this));
             getSubElements(this);
         }
 
