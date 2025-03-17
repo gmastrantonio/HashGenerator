@@ -19,6 +19,7 @@ namespace HashGeneratorV2
         {
             InitializeComponent();
             hashManager = new FileHashController();
+            CompareController = new FileCompareController();
         }
         private void txtbx_MouseClick(object sender, MouseEventArgs e)
         {
