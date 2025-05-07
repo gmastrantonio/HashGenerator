@@ -1,20 +1,18 @@
-﻿using Microsoft.SqlServer.Server;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HashGeneratorV2.Model.Interfaces;
 using System.IO;
-using System.Windows.Forms;
-
 namespace HashGeneratorV2.Model
 {
     internal class FolderHashModel : IFolderHashModel
     {
         public string Name { get; private set; }
+        public string baseFolder { get; private set; }
+        public string relativePath { get; private set; }
+
         public List<IFileHashModel> files { get; set; }
         public List<IFolderHashModel> childrenFolder { get; set; }
 
@@ -29,14 +27,17 @@ namespace HashGeneratorV2.Model
         private Regex _elabRegexSearchPattern = new Regex(DEFAULT_SEARCH, RegexOptions.IgnoreCase);
 
         List<Task> tasksPool;
-        public FolderHashModel(string name, string regexSearchPattern = DEFAULT_SEARCH)
+        public FolderHashModel(string name, string baseFolder, string regexSearchPattern = DEFAULT_SEARCH)
         {
             Name = name;
+            this.baseFolder = baseFolder;
+            this.relativePath = name.Substring(baseFolder.Length);
             this.regexSearchPattern = new Regex(regexSearchPattern, RegexOptions.IgnoreCase);
             childrenFolder = new List<IFolderHashModel>();
             files = new List<IFileHashModel>();
             tasksPool = new List<Task>();
         }
+        public FolderHashModel() { }
         public void Init()
         {
             tasksPool.Add(elaborateFiles(this));
@@ -50,7 +51,7 @@ namespace HashGeneratorV2.Model
             IEnumerable<string> directoryspath = getFolders(currentFolder.Name);
             foreach (string directory in directoryspath)
             {
-                currentFolder.childrenFolder.Add(new FolderHashModel(directory, _rawRegexSearchPattern));
+                currentFolder.childrenFolder.Add(new FolderHashModel(directory,this.baseFolder, _rawRegexSearchPattern));
                 tasksPool.Add(elaborateFiles(currentFolder.childrenFolder.Last()));
                 getSubElements(currentFolder.childrenFolder.Last());
             }
@@ -61,7 +62,7 @@ namespace HashGeneratorV2.Model
             IEnumerable<string> filesList = getFiles(currentFolder.Name);
             foreach (string fileFullName in filesList)
             {
-                currentFolder.files.Add(new FileHashModel(fileFullName));
+                currentFolder.files.Add(new FileHashModel(fileFullName,this.baseFolder));
             }
 
             return Task.CompletedTask;

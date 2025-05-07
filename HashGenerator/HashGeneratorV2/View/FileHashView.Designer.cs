@@ -40,6 +40,7 @@ namespace HashGeneratorV2
             this.bckgrndwrkHash = new System.ComponentModel.BackgroundWorker();
             this.chcklstbxFilterFile = new System.Windows.Forms.CheckedListBox();
             this.lblSelectExtension = new System.Windows.Forms.Label();
+            this.bckgrndwrkCompare = new System.ComponentModel.BackgroundWorker();
             this.SuspendLayout();
             // 
             // txtbxFirstFolder
@@ -48,7 +49,7 @@ namespace HashGeneratorV2
             this.txtbxFirstFolder.Margin = new System.Windows.Forms.Padding(4);
             this.txtbxFirstFolder.Name = "txtbxFirstFolder";
             this.txtbxFirstFolder.ReadOnly = true;
-            this.txtbxFirstFolder.Size = new System.Drawing.Size(629, 22);
+            this.txtbxFirstFolder.Size = new System.Drawing.Size(629, 20);
             this.txtbxFirstFolder.TabIndex = 0;
             this.txtbxFirstFolder.MouseClick += new System.Windows.Forms.MouseEventHandler(this.txtbx_MouseClick);
             // 
@@ -58,9 +59,9 @@ namespace HashGeneratorV2
             this.lblFirstFolder.Location = new System.Drawing.Point(12, 11);
             this.lblFirstFolder.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblFirstFolder.Name = "lblFirstFolder";
-            this.lblFirstFolder.Size = new System.Drawing.Size(74, 16);
+            this.lblFirstFolder.Size = new System.Drawing.Size(55, 13);
             this.lblFirstFolder.TabIndex = 1;
-            this.lblFirstFolder.Text = "First Folder";
+            this.lblFirstFolder.Text = "Old Folder";
             // 
             // lblSecondFolder
             // 
@@ -68,9 +69,9 @@ namespace HashGeneratorV2
             this.lblSecondFolder.Location = new System.Drawing.Point(12, 64);
             this.lblSecondFolder.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblSecondFolder.Name = "lblSecondFolder";
-            this.lblSecondFolder.Size = new System.Drawing.Size(96, 16);
+            this.lblSecondFolder.Size = new System.Drawing.Size(61, 13);
             this.lblSecondFolder.TabIndex = 3;
-            this.lblSecondFolder.Text = "Second Folder";
+            this.lblSecondFolder.Text = "New Folder";
             // 
             // txtbxSecondFolder
             // 
@@ -78,7 +79,7 @@ namespace HashGeneratorV2
             this.txtbxSecondFolder.Margin = new System.Windows.Forms.Padding(4);
             this.txtbxSecondFolder.Name = "txtbxSecondFolder";
             this.txtbxSecondFolder.ReadOnly = true;
-            this.txtbxSecondFolder.Size = new System.Drawing.Size(629, 22);
+            this.txtbxSecondFolder.Size = new System.Drawing.Size(629, 20);
             this.txtbxSecondFolder.TabIndex = 2;
             this.txtbxSecondFolder.MouseClick += new System.Windows.Forms.MouseEventHandler(this.txtbx_MouseClick);
             // 
@@ -131,7 +132,7 @@ namespace HashGeneratorV2
             this.chcklstbxFilterFile.Location = new System.Drawing.Point(16, 134);
             this.chcklstbxFilterFile.Margin = new System.Windows.Forms.Padding(4);
             this.chcklstbxFilterFile.Name = "chcklstbxFilterFile";
-            this.chcklstbxFilterFile.Size = new System.Drawing.Size(70, 72);
+            this.chcklstbxFilterFile.Size = new System.Drawing.Size(70, 64);
             this.chcklstbxFilterFile.TabIndex = 7;
             // 
             // lblSelectExtension
@@ -140,11 +141,15 @@ namespace HashGeneratorV2
             this.lblSelectExtension.Location = new System.Drawing.Point(16, 114);
             this.lblSelectExtension.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblSelectExtension.Name = "lblSelectExtension";
-            this.lblSelectExtension.Size = new System.Drawing.Size(106, 16);
+            this.lblSelectExtension.Size = new System.Drawing.Size(86, 13);
             this.lblSelectExtension.TabIndex = 8;
             this.lblSelectExtension.Text = "Select Extension";
             // 
-            // Hash
+            // bckgrndwrkCompare
+            // 
+            this.bckgrndwrkCompare.DoWork += new System.ComponentModel.DoWorkEventHandler(this.bckgrndwrkCompare_DoWork);
+            // 
+            // FileHashView
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.AutoSize = true;
@@ -162,7 +167,7 @@ namespace HashGeneratorV2
             this.Margin = new System.Windows.Forms.Padding(4);
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "Hash";
+            this.Name = "FileHashView";
             this.Text = "Hash";
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -181,5 +186,6 @@ namespace HashGeneratorV2
         private System.ComponentModel.BackgroundWorker bckgrndwrkHash;
         private System.Windows.Forms.CheckedListBox chcklstbxFilterFile;
         private System.Windows.Forms.Label lblSelectExtension;
+        private System.ComponentModel.BackgroundWorker bckgrndwrkCompare;
     }
 }

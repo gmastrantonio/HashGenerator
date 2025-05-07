@@ -12,6 +12,8 @@ namespace HashGeneratorV2.Model
     {
         private string _name;
         public string Name { get => _name; }
+        public string baseFolder { get; set; }
+        public string relativePath { get; set; }
 
         private string _fullName;
         public string Fullname { get => _fullName; }
@@ -22,19 +24,19 @@ namespace HashGeneratorV2.Model
         private string _hash;
         public string Hash { get => _hash; }
 
-        public FileHashModel(string fullName)
+        public FileHashModel(string fullName, string baseFolder)
         {
-            if (File.Exists(fullName)){
-                _name = Path.GetFileName(fullName);
-                _fullName = fullName;
-                _folder = Path.GetDirectoryName(fullName);
+            _name = Path.GetFileName(fullName);
+            this.baseFolder = baseFolder;
+            relativePath = fullName.Substring(baseFolder.Length);
+            _fullName = fullName;
+            _folder = Path.GetDirectoryName(fullName);
+            if (File.Exists(fullName))
+            {
                 _hash = generateHash(this.Fullname);
             }
             else
             {
-                _name = Path.GetFileName(fullName);
-                _fullName = fullName;
-                _folder = Path.GetDirectoryName(fullName);
                 _hash = "!!Error generating hash!!";
             }
         }
