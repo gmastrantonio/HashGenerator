@@ -10,85 +10,67 @@ namespace HashGeneratorV2.Controller
     {
         FileHashController hashManager1;
         FileHashController hashManager2;
-        public IFolderHashModel folderCompareResult { get; private set; }
-
+        public IFolderHashModel compareResult { get; private set; }
 
         public async Task<IFolderHashModel> CompareHashFolder(string path1, string path2, string searchpattern)
         {
             hashManager1 = new FileHashController();
             hashManager2 = new FileHashController();
-
+            compareResult = null;
             await Task.WhenAll(hashManager1.CalculateHash(path1, searchpattern), hashManager2.CalculateHash(path2, searchpattern));
+            SearchFoldersDifference(hashManager1.folderStructure, hashManager2.folderStructure);
 
-           folderCompareResult = FindDifferencesOnSecondFolder(hashManager1.folderStructure, hashManager2.folderStructure);
-            return folderCompareResult;
+            return compareResult;
         }
 
-        private IFolderHashModel FindDifferencesOnSecondFolder(IFolderHashModel folderStructure1, IFolderHashModel folderStructure2)
-        {
-            FolderHashModel differences = null;
-
-            SearchFoldersDifference(folderStructure1, folderStructure2, ref differences);
-
-            return differences;
-        }
         /// <summary>
         /// Search the differences between two folder structures
         /// </summary>
-        /// <param name="folderStructure1">Old folder</param>
-        /// <param name="folderStructure2">New folder</param>
-        /// <param name="differences">Result Folder</param>
-        private void SearchFoldersDifference(IFolderHashModel folderStructure1, IFolderHashModel folderStructure2, ref FolderHashModel differences)
+        /// <param name="oldFolderStructure">Old folder</param>
+        /// <param name="newFolderStructure">New folder</param>
+        private void SearchFoldersDifference(IFolderHashModel oldFolderStructure, IFolderHashModel newFolderStructure)
         {
-            SearchFilesDifferences(folderStructure1, folderStructure2, ref differences);
-            foreach (var currentFolder in folderStructure2.childrenFolder)
+            SearchFilesDifferences(oldFolderStructure, newFolderStructure);
+            foreach (var currentFolder in newFolderStructure.childrenFolder)
             {
-                var folderFound = folderStructure1.childrenFolder.FirstOrDefault(f => f.relativePath == currentFolder.relativePath);
+                var folderFound = oldFolderStructure.childrenFolder.FirstOrDefault(f => f.relativePath == currentFolder.relativePath);
                 if (folderFound == null)
-                {
-                    if (differences == null)
-                    {
-                        differences = new FolderHashModel(currentFolder.Name,currentFolder.baseFolder);
-                    }
-                    differences.childrenFolder.Add(currentFolder);
-                }
+                    AddFolder(currentFolder);
                 else
-                {
-                    SearchFoldersDifference(currentFolder, folderFound, ref differences);
-                }
+                    SearchFoldersDifference(currentFolder, folderFound);
             }
         }
         /// <summary>
         /// Search the differences between the files of two folder structures
         /// </summary>
-        /// <param name="folderStructure1">Old Folder</param>
-        /// <param name="folderStructure2">New Folder</param>
-        /// <param name="differences">Result Folder</param>
-        private void SearchFilesDifferences(IFolderHashModel folderStructure1, IFolderHashModel folderStructure2, ref FolderHashModel differences)
+        /// <param name="oldFolderStructure">Old Folder</param>
+        /// <param name="newFolderStructure">New Folder</param>
+        private void SearchFilesDifferences(IFolderHashModel oldFolderStructure, IFolderHashModel newFolderStructure)
         {
-            foreach (var currentFile in folderStructure2.files)
+            foreach (var currentFile in newFolderStructure.files)
             {
-                var fileFound = folderStructure1.files.FirstOrDefault(f => f.relativePath == currentFile.relativePath);
+                var fileFound = oldFolderStructure.files.FirstOrDefault(f => f.relativePath == currentFile.relativePath);
                 if (fileFound == null)
-                {
-                    if (differences == null)
-                    {
-                        differences = new FolderHashModel(currentFile.Folder,currentFile.baseFolder);
-                    }
-                    differences.files.Add(currentFile);
-                }
-                else
-                {
-                    if (currentFile.Hash != fileFound.Hash)
-                    {
-                        if (differences == null)
-                        {
-                            differences = new FolderHashModel(currentFile.Folder,currentFile.baseFolder);
-                        }
-                        differences.files.Add(currentFile);
-                    }
-                }
+                    AddFile(currentFile);
+                else if (currentFile.Hash != fileFound.Hash)
+                    AddFile(currentFile);
             }
+        }
+
+        private void AddFile(IFileHashModel currentFile)
+        {
+            if (compareResult == null)
+                compareResult = new FolderHashModel(currentFile.Folder, currentFile.baseFolder);
+
+            compareResult.files.Add(currentFile);
+        }
+
+        private void AddFolder(IFolderHashModel currentFolder)
+        {
+            if (compareResult == null)
+                compareResult = new FolderHashModel(currentFolder.Name, currentFolder.baseFolder);
+
+            compareResult.childrenFolder.Add(currentFolder);
         }
     }
 }

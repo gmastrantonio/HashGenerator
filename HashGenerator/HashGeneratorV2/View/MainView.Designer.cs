@@ -33,7 +33,7 @@
             // 
             // btnHash
             // 
-            this.btnHash.Location = new System.Drawing.Point(61, 12);
+            this.btnHash.Location = new System.Drawing.Point(45, 12);
             this.btnHash.Name = "btnHash";
             this.btnHash.Size = new System.Drawing.Size(103, 49);
             this.btnHash.TabIndex = 0;
@@ -41,14 +41,14 @@
             this.btnHash.UseVisualStyleBackColor = true;
             this.btnHash.Click += new System.EventHandler(this.btnHash_Click);
             // 
-            // HashGeneratorV2
+            // MainView
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(236, 314);
+            this.ClientSize = new System.Drawing.Size(192, 74);
             this.Controls.Add(this.btnHash);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
-            this.Name = "HashGeneratorV2";
+            this.Name = "MainView";
             this.Text = "HashGeneratorV2";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.HashGeneratorV2_FormClosing);
             this.ResumeLayout(false);

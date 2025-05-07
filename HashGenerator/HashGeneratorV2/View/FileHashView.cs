@@ -30,38 +30,35 @@ namespace HashGeneratorV2
 
         private void btnGenerateHash_Click(object sender, EventArgs e)
         {
-            if (bckgrndwrkHash.IsBusy)
+            if (CanExecute())
             {
-                MessageBox.Show("Another task already in progress!");
-            }
-            else if (Directory.Exists(txtbxFirstFolder.Text))
-            {
-                txtbxResult.Text = "";
-                Tuple<string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
-                bckgrndwrkHash.RunWorkerAsync(parameters);
-            }
-            else
-            {
-                MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " doesn't exist!");
+                if (Directory.Exists(txtbxFirstFolder.Text))
+                {
+                    txtbxResult.Text = "";
+                    Tuple<string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, GetCheckedFilter());
+                    bckgrndwrkHash.RunWorkerAsync(parameters);
+                }
+                else
+                {
+                    MessageBox.Show("The selected path" + txtbxFirstFolder.Text + " doesn't exist!");
+                }
             }
 
         }
 
         private void btnCompareHash_Click(object sender, EventArgs e)
         {
-            if (bckgrndwrkCompare.IsBusy)
-            {
-                MessageBox.Show("Another compare is already in progress!");
-            }
-            else if (Directory.Exists(txtbxFirstFolder.Text) && Directory.Exists(txtbxSecondFolder.Text))
-            {
-                txtbxResult.Text = "";
-                Tuple<string, string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, txtbxSecondFolder.Text, GetCheckedFilter());
-                bckgrndwrkCompare.RunWorkerAsync(parameters);
-            }
-            else
-            {
-                MessageBox.Show("One of the selected paths doesn't exist!");
+            if (CanExecute()) {
+                if (Directory.Exists(txtbxFirstFolder.Text) && Directory.Exists(txtbxSecondFolder.Text))
+                {
+                    txtbxResult.Text = "";
+                    Tuple<string, string, string> parameters = Tuple.Create(txtbxFirstFolder.Text, txtbxSecondFolder.Text, GetCheckedFilter());
+                    bckgrndwrkCompare.RunWorkerAsync(parameters);
+                }
+                else
+                {
+                    MessageBox.Show("One of the selected paths doesn't exist!");
+                }
             }
         }
 
@@ -91,10 +88,17 @@ namespace HashGeneratorV2
             }
         }
 
-
         private string GetCheckedFilter()
         {                    
             return (chcklstbxFilterFile.CheckedItems.Count > 0) ? "^.*\\.(" + @String.Join("|",chcklstbxFilterFile.CheckedItems.Cast<string>().ToList())+")$" : @"[^\\\/]+\.[^\\\/]+$";
         }
+
+        private bool CanExecute() {
+            bool can = !bckgrndwrkHash.IsBusy && !bckgrndwrkCompare.IsBusy;
+            if (!can)
+                MessageBox.Show("Another task already in progress!");
+            return can;
+        }
+
     }
 }
