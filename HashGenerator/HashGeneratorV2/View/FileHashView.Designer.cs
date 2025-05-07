@@ -59,9 +59,9 @@ namespace HashGeneratorV2
             this.lblFirstFolder.Location = new System.Drawing.Point(12, 11);
             this.lblFirstFolder.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblFirstFolder.Name = "lblFirstFolder";
-            this.lblFirstFolder.Size = new System.Drawing.Size(58, 13);
+            this.lblFirstFolder.Size = new System.Drawing.Size(55, 13);
             this.lblFirstFolder.TabIndex = 1;
-            this.lblFirstFolder.Text = "First Folder";
+            this.lblFirstFolder.Text = "Old Folder";
             // 
             // lblSecondFolder
             // 
@@ -69,9 +69,9 @@ namespace HashGeneratorV2
             this.lblSecondFolder.Location = new System.Drawing.Point(12, 64);
             this.lblSecondFolder.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.lblSecondFolder.Name = "lblSecondFolder";
-            this.lblSecondFolder.Size = new System.Drawing.Size(76, 13);
+            this.lblSecondFolder.Size = new System.Drawing.Size(61, 13);
             this.lblSecondFolder.TabIndex = 3;
-            this.lblSecondFolder.Text = "Second Folder";
+            this.lblSecondFolder.Text = "New Folder";
             // 
             // txtbxSecondFolder
             // 

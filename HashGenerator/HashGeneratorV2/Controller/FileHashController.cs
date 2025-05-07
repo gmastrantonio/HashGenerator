@@ -15,7 +15,7 @@ namespace HashGeneratorV2.Controller
         /// <returns>Return IFolderHashModel which contains the folder structure and hash of each file</returns>
         public async Task<IFolderHashModel> CalculateHash(string path, string searchpattern)
         {
-            folderStructure = new FolderHashModel(path, searchpattern);
+            folderStructure = new FolderHashModel(path,path, searchpattern);
             await Hash();
             return folderStructure;
         }

@@ -9,6 +9,9 @@ namespace HashGeneratorV2.Model.Interfaces
     internal interface IFileHashModel
     {
         string Name { get; }
+        string baseFolder { get; }
+        string relativePath { get; }
+
         string Fullname { get; }
         string Hash { get; }
         string Folder { get; }
