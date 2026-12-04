@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\V3.Common.props" />
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(HgTfm)-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>HashGeneratorV3</RootNamespace>
+    <AssemblyName>HashGeneratorV3</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>3.0.0</Version>
+    <AssemblyTitle>HashGenerator V3</AssemblyTitle>
+    <Product>HashGenerator</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HashGeneratorV3.Core\HashGeneratorV3.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,426 @@
+<Window x:Class="HashGeneratorV3.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="HashGenerator V3"
+        Width="1280" Height="800" MinWidth="1000" MinHeight="620"
+        Background="{StaticResource BgBaseBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiFont}"
+        FontSize="13"
+        Icon="Assets/app.ico"
+        UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="EmptyStateText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextDisabledBrush}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+
+        <!-- Riga del confronto con tinta per stato; le tinte di hover/selezione sono ripetute DOPO i DataTrigger perché nei trigger vince l'ultimo. -->
+        <Style x:Key="CompareRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Modified">
+                    <Setter Property="Background" Value="{StaticResource ModifiedTintBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Added">
+                    <Setter Property="Background" Value="{StaticResource AddedTintBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Removed">
+                    <Setter Property="Background" Value="{StaticResource RemovedTintBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Error">
+                    <Setter Property="Background" Value="{StaticResource ErrorTintBrush}" />
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BgHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SelectedRowBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding RunCurrentCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding Runner.CancelCommand}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================ INTESTAZIONE ============================ -->
+        <Border Grid.Row="0" Padding="24,16" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="Assets/app.ico" Width="36" Height="36" Margin="0,0,14,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="HashGenerator" FontSize="20" FontWeight="SemiBold" />
+                        <Border Margin="10,3,0,0" Padding="8,1" CornerRadius="9" VerticalAlignment="Center"
+                                Background="{StaticResource AccentSoftBrush}">
+                            <TextBlock Text="{Binding VersionText}" FontSize="11"
+                                       Foreground="{StaticResource AccentHoverBrush}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Impronte dei file e confronto tra cartelle" Margin="0,2,0,0"
+                               Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ================================ CORPO =============================== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="292" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- IMPOSTAZIONI -->
+            <Border Grid.Column="0" Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="22,22,22,18">
+
+                        <TextBlock Text="Algoritmo" Style="{StaticResource SectionLabel}" />
+                        <ComboBox ItemsSource="{Binding Settings.AlgorithmOptions}"
+                                  DisplayMemberPath="Name" SelectedValuePath="Kind"
+                                  SelectedValue="{Binding Settings.SelectedAlgorithm}" />
+
+                        <TextBlock Text="File da includere" Style="{StaticResource SectionLabel}" Margin="0,24,0,8" />
+                        <CheckBox Content="Tutti i file" IsChecked="{Binding Settings.UseAllFiles}" Margin="0,0,0,12" />
+                        <ItemsControl ItemsSource="{Binding Settings.Extensions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Style="{StaticResource ChipCheckBox}"
+                                              Content="{Binding Extension}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              IsEnabled="{Binding DataContext.Settings.CanEditExtensions, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBox Margin="0,4,0,6"
+                                 Text="{Binding Settings.CustomExtensions, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding Settings.CanEditExtensions}"
+                                 ToolTip="Altre estensioni, separate da virgola (es. msi, config)" />
+                        <TextBlock Style="{StaticResource HintText}"
+                                   Text="Altre estensioni separate da virgola. Con “Tutti i file” disattivato e nessuna estensione scelta vengono elaborati tutti i file." />
+
+                        <TextBlock Text="Opzioni" Style="{StaticResource SectionLabel}" Margin="0,24,0,10" />
+                        <CheckBox Content="Includi sottocartelle" IsChecked="{Binding Settings.IncludeSubfolders}" Margin="0,0,0,10" />
+                        <CheckBox Content="Hash maiuscolo (A-F)" IsChecked="{Binding Settings.UppercaseHex}" Margin="0,0,0,10" />
+                        <CheckBox Content="Hash anche per i file diversi per forza" IsChecked="{Binding Settings.HashAllFiles}"
+                                  ToolTip="Solo confronto: calcola l'hash anche di file aggiunti, rimossi o di dimensione diversa (più lento)." />
+
+                        <TextBlock Text="Parallelismo" Style="{StaticResource SectionLabel}" Margin="0,24,0,8" />
+                        <ComboBox ItemsSource="{Binding Settings.ParallelismOptions}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding Settings.SelectedParallelism}" />
+                        <TextBlock Style="{StaticResource HintText}" Margin="0,6,0,0"
+                                   Text="Su dischi meccanici (HDD) un valore basso è più veloce." />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- SCHEDE -->
+            <TabControl Grid.Column="1" Margin="24,12,24,0" SelectedIndex="{Binding SelectedTabIndex}">
+
+                <!-- ============ GENERA HASH ============ -->
+                <TabItem Header="Genera hash">
+                    <Grid Margin="0,18,0,16" DataContext="{Binding Hash}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" AllowDrop="True"
+                                     Text="{Binding FolderPath, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Percorso della cartella (puoi trascinarla qui)"
+                                     PreviewDragOver="PathBox_PreviewDragOver" Drop="PathBox_Drop" />
+                            <Button Grid.Column="1" Content="Sfoglia…" Margin="8,0,0,0"
+                                    Command="{Binding BrowseCommand}" />
+                            <Button Grid.Column="2" Content="Genera hash" Margin="8,0,0,0"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding GenerateCommand}" />
+                        </Grid>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Filtra per percorso o per hash" />
+                            <Button Grid.Column="1" Content="Copia hash" Margin="8,0,0,0" Command="{Binding CopyCommand}" />
+                            <Button Grid.Column="2" Content="Esporta…" Margin="8,0,0,0" Command="{Binding ExportCommand}" />
+                            <Button Grid.Column="3" Content="Pulisci" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
+                        </Grid>
+
+                        <Grid Grid.Row="2">
+                            <DataGrid ItemsSource="{Binding VisibleRows}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Percorso relativo" Binding="{Binding RelativePath}"
+                                                        Width="*" MinWidth="220"
+                                                        ElementStyle="{StaticResource PathText}" />
+                                    <DataGridTextColumn Header="Dimensione" Binding="{Binding SizeText}"
+                                                        SortMemberPath="Size" Width="100"
+                                                        ElementStyle="{StaticResource RightText}" />
+                                    <DataGridTextColumn Header="Hash" Binding="{Binding HashText}" Width="420">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MonoText}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource RemovedBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Style="{StaticResource EmptyStateText}" TextAlignment="Center"
+                                       Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVis}}"
+                                       Text="Nessun risultato.&#10;Scegli una cartella e premi “Genera hash” (F5)." />
+                        </Grid>
+
+                        <TextBlock Grid.Row="3" Margin="2,10,0,0" Text="{Binding Summary}"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    </Grid>
+                </TabItem>
+
+                <!-- ============ CONFRONTA CARTELLE ============ -->
+                <TabItem Header="Confronta cartelle">
+                    <Grid Margin="0,18,0,16" DataContext="{Binding Compare}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Cartelle -->
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Vecchia" Width="62" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBox Grid.Row="0" Grid.Column="1" AllowDrop="True"
+                                     Text="{Binding OldFolder, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Cartella di riferimento (puoi trascinarla qui)"
+                                     PreviewDragOver="PathBox_PreviewDragOver" Drop="PathBox_Drop" />
+                            <Button Grid.Row="0" Grid.Column="2" Content="Sfoglia…" Margin="8,0,0,0"
+                                    Command="{Binding BrowseOldCommand}" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Nuova" Width="62" VerticalAlignment="Center"
+                                       Margin="0,8,0,0" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" AllowDrop="True"
+                                     Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Cartella da verificare (puoi trascinarla qui)"
+                                     PreviewDragOver="PathBox_PreviewDragOver" Drop="PathBox_Drop" />
+                            <Button Grid.Row="1" Grid.Column="2" Content="Sfoglia…" Margin="8,8,0,0"
+                                    Command="{Binding BrowseNewCommand}" />
+
+                            <StackPanel Grid.Row="0" Grid.Column="3" Grid.RowSpan="2" Orientation="Horizontal"
+                                        Margin="8,0,0,0">
+                                <Button Content="⇅" ToolTip="Scambia vecchia e nuova" Padding="11,0"
+                                        Command="{Binding SwapCommand}" />
+                                <Button Content="Confronta" Margin="8,0,0,0" Padding="22,0"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding CompareCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Filtri di stato -->
+                        <WrapPanel Grid.Row="1" Margin="0,2,0,6">
+                            <CheckBox Style="{StaticResource ChipCheckBox}" IsChecked="{Binding ShowModified}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource ModifiedBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding ModifiedCount, StringFormat='Modificati ({0:N0})'}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource ChipCheckBox}" IsChecked="{Binding ShowAdded}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource AddedBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding AddedCount, StringFormat='Aggiunti ({0:N0})'}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource ChipCheckBox}" IsChecked="{Binding ShowRemoved}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource RemovedBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding RemovedCount, StringFormat='Rimossi ({0:N0})'}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource ChipCheckBox}" IsChecked="{Binding ShowErrors}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource ErrorBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding ErrorCount, StringFormat='Errori ({0:N0})'}" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox Style="{StaticResource ChipCheckBox}" IsChecked="{Binding ShowIdentical}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource IdenticalBrush}" Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding IdenticalCount, StringFormat='Identici ({0:N0})'}" />
+                                </StackPanel>
+                            </CheckBox>
+                        </WrapPanel>
+
+                        <!-- Ricerca + azioni -->
+                        <Grid Grid.Row="2" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Filtra per percorso" />
+                            <Button Grid.Column="1" Content="Copia percorsi" Margin="8,0,0,0" Command="{Binding CopyCommand}" />
+                            <Button Grid.Column="2" Content="Esporta…" Margin="8,0,0,0" Command="{Binding ExportCommand}" />
+                            <Button Grid.Column="3" Content="Pulisci" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
+                        </Grid>
+
+                        <!-- Risultati -->
+                        <Grid Grid.Row="3">
+                            <DataGrid ItemsSource="{Binding VisibleRows}" RowStyle="{StaticResource CompareRowStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Stato" Width="120" SortMemberPath="StatusText">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse x:Name="Dot" Width="8" Height="8" VerticalAlignment="Center"
+                                                             Fill="{StaticResource TextSecondaryBrush}" />
+                                                    <TextBlock Text="{Binding StatusText}" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Identical">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource IdenticalBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Modified">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource ModifiedBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Added">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource AddedBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Removed">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource RemovedBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Error">
+                                                        <Setter TargetName="Dot" Property="Fill" Value="{StaticResource ErrorBrush}" />
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="Percorso relativo" Binding="{Binding RelativePath}"
+                                                        Width="*" MinWidth="200"
+                                                        ElementStyle="{StaticResource PathText}" />
+                                    <DataGridTextColumn Header="Vecchia" Binding="{Binding OldSizeText}" Width="84"
+                                                        ElementStyle="{StaticResource RightText}" />
+                                    <DataGridTextColumn Header="Nuova" Binding="{Binding NewSizeText}" Width="84"
+                                                        ElementStyle="{StaticResource RightText}" />
+                                    <DataGridTextColumn Header="Hash vecchia" Binding="{Binding OldHashShort}" Width="140">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MonoTextBase}">
+                                                <Setter Property="ToolTip" Value="{Binding OldHash}" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Hash nuova" Binding="{Binding NewHashShort}" Width="140">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource MonoTextBase}">
+                                                <Setter Property="ToolTip" Value="{Binding NewHash}" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="150"
+                                                        ElementStyle="{StaticResource PathText}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Style="{StaticResource EmptyStateText}" TextAlignment="Center"
+                                       Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVis}}"
+                                       Text="Nessun confronto eseguito.&#10;Scegli la cartella vecchia e quella nuova, poi premi “Confronta” (F5)." />
+                        </Grid>
+
+                        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="2,10,0,0">
+                            <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" Margin="0,0,14,0" />
+                            <TextBlock Text="{Binding Summary}" Foreground="{StaticResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <!-- ============================ BARRA DI STATO ============================ -->
+        <Border Grid.Row="2" Padding="24,10" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding Runner.Status}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Runner.ProgressText}" Margin="16,0,16,0"
+                           VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                <ProgressBar Grid.Column="2" VerticalAlignment="Center"
+                             Value="{Binding Runner.Percent, Mode=OneWay}"
+                             IsIndeterminate="{Binding Runner.IsIndeterminate, Mode=OneWay}"
+                             Visibility="{Binding Runner.IsBusy, Converter={StaticResource BoolToVis}}" />
+                <Button Grid.Column="3" Content="Annulla" Margin="14,0,0,0" Padding="14,4"
+                        Command="{Binding Runner.CancelCommand}"
+                        Visibility="{Binding Runner.IsBusy, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

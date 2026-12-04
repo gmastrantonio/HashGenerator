@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\V3.Common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>$(HgTfm)</TargetFramework>
+    <RootNamespace>HashGeneratorV3.Core</RootNamespace>
+    <AssemblyName>HashGeneratorV3.Core</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>
