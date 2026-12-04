@@ -16,6 +16,9 @@ public interface IDialogService
     /// <summary>Selezione file di destinazione. <paramref name="filter"/> in formato WPF. Null se annullata.</summary>
     string? PickSaveFile(string title, string suggestedFileName, string filter);
 
+    /// <summary>Selezione di un file esistente. <paramref name="filter"/> in formato WPF. Null se annullata.</summary>
+    string? PickOpenFile(string title, string filter);
+
     void ShowMessage(string title, string message, MessageKind kind);
 }
 

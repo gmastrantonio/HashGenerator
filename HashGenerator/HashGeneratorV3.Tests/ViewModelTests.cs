@@ -463,6 +463,60 @@ public class CompareTabViewModelTests
     }
 
     [Fact]
+    public async Task ExportCsaCommand_WritesAddedAndModified_AndWarnsAboutUnmappedPaths()
+    {
+        using var oldDir = new TempDirectory();
+        using var newDir = new TempDirectory();
+        var (vm, dialogs, _) = await CompareSample(oldDir, newDir);
+        string workbook = CsaTestWorkbook.Create(oldDir.Path);
+        dialogs.OpenFileToPick = workbook;
+
+        await vm.Compare.ExportCsaCommand.ExecuteAsync();
+
+        var sheetData = CsaExporterTests.ReadSheet(workbook).Root!.Elements().Single(e => e.Name.LocalName == "sheetData");
+        var written = new[] { CsaExporterTests.CellText(sheetData, "D6"), CsaExporterTests.CellText(sheetData, "D7") };
+        Assert.Equal(new[] { "added.txt", "mod.txt" }, written.OrderBy(n => n));
+        Assert.Null(CsaExporterTests.CellText(sheetData, "D8"));
+
+        // I file del campione non sono in app_vassallo/app_temp: l'utente viene avvisato.
+        var message = Assert.Single(dialogs.Messages);
+        Assert.Equal(MessageKind.Warning, message.Kind);
+        Assert.Contains("mod.txt", message.Message);
+    }
+
+    [Fact]
+    public async Task ExportCsaCommand_WithoutDifferences_ShowsInfoAndAsksNothing()
+    {
+        using var oldDir = new TempDirectory();
+        using var newDir = new TempDirectory();
+        oldDir.Write("a.txt", "x");
+        newDir.Write("a.txt", "x");
+        var (vm, dialogs, _) = Create();
+        vm.Compare.OldFolder = oldDir.Path;
+        vm.Compare.NewFolder = newDir.Path;
+        await vm.Compare.CompareCommand.ExecuteAsync();
+        dialogs.OpenFileToPick = "should-not-be-used.xlsx";
+
+        await vm.Compare.ExportCsaCommand.ExecuteAsync();
+
+        Assert.Equal(MessageKind.Information, Assert.Single(dialogs.Messages).Kind);
+    }
+
+    [Fact]
+    public async Task ExportCsaCommand_DialogCancelled_ChangesNothing()
+    {
+        using var oldDir = new TempDirectory();
+        using var newDir = new TempDirectory();
+        var (vm, dialogs, _) = await CompareSample(oldDir, newDir);
+        dialogs.OpenFileToPick = null;
+
+        await vm.Compare.ExportCsaCommand.ExecuteAsync();
+
+        Assert.Empty(dialogs.Messages);
+        Assert.False(vm.Runner.IsBusy);
+    }
+
+    [Fact]
     public async Task CopyCommand_CopiesVisiblePaths()
     {
         using var oldDir = new TempDirectory();

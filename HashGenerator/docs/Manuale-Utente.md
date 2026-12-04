@@ -90,6 +90,7 @@ Strumenti sulla tabella:
 * La casella di ricerca filtra per percorso.
 * **Copia percorsi** copia i percorsi delle righe visibili (utile per preparare un pacchetto di aggiornamento).
 * **Esporta…** salva l'intero confronto (anche le righe nascoste dai filtri).
+* **Esporta CSA…** scrive i file aggiunti e modificati nel documento CSA (vedi §7.1).
 * Passa il mouse su un hash abbreviato per vederlo per intero.
 
 > **Nota:** il confronto è per **percorso relativo**. Un file rinominato o spostato compare come
@@ -107,6 +108,36 @@ Nel dialogo di salvataggio scegli il tipo di file:
 
 Nel CSV i valori che iniziano con `=`, `+`, `-` o `@` sono preceduti da un apice `'` per sicurezza:
 Excel non li interpreterà come formule.
+
+### 7.1 Esportare nel documento CSA
+
+Nella scheda **Confronta cartelle**, dopo il confronto, **Esporta CSA…** compila il documento CSA
+(es. `CSA_W10_V21.xlsx`) con i file **aggiunti** e **modificati** rilevati:
+
+1. Chiudi il documento in Excel (se è aperto non può essere salvato).
+2. Premi **Esporta CSA…** e scegli il file `.xlsx`.
+3. Nella scheda **Processi Utente** il programma scrive, dalla **riga 6** in giù:
+
+| Colonna | Contenuto |
+|---|---|
+| **C** – Path di esecuzione | Percorso sulla macchina, ricavato dal percorso nel confronto (vedi sotto). |
+| **D** – Nome file | Nome del file. |
+| **E** – Hash SHA256 | SHA-256 del file nella cartella **nuova**. |
+
+Conversione del percorso (maiuscole/minuscole indifferenti, le sottocartelle restano):
+
+| Nel confronto | Nel documento |
+|---|---|
+| `…\app_vassallo\AACS_AurigaAtmControlService.exe` | `C:\Vassallo\AACS_AurigaAtmControlService.exe` |
+| `…\app_temp\addPci.cmd` | `C:\temp\addPci.cmd` |
+
+* La **riga 5** è riservata alla patch e non viene toccata.
+* I valori già presenti in C, D, E dalla riga 6 in giù vengono **sostituiti**; formattazione, legenda e
+  il resto del documento restano invariati.
+* L'esportazione non dipende dai filtri: include sempre tutti gli aggiunti e i modificati.
+* Lo SHA-256 viene calcolato anche se il confronto è stato fatto con un altro algoritmo.
+* I file fuori da `app_vassallo` e `app_temp` vengono scritti con il percorso relativo e segnalati in un
+  avviso: correggili a mano nel documento.
 
 ## 8. Scorciatoie
 
@@ -137,6 +168,8 @@ Excel non li interpreterà come formule.
 | Tutto "Aggiunto/Rimosso" tra due cartelle apparentemente uguali | I percorsi relativi non coincidono: controlla di aver scelto le cartelle radice corrette. |
 | Lentezza su disco meccanico | Imposta *Parallelismo = 1*. |
 | Titolo della finestra chiaro | Windows 10 precedente alla 20H1: solo estetica. |
+| *Esporta CSA* : "probabilmente è aperto in Excel" | Chiudi il documento in Excel e riprova: il file non è stato modificato. |
+| *Esporta CSA* : "non contiene la scheda Processi Utente" | Hai scelto un file diverso dal documento CSA. |
 | Nessuna riga dopo il confronto | Tutti i file sono identici (le righe *Identici* sono nascoste): attiva la pillola *Identici*. |
 
 ## 11. Glossario

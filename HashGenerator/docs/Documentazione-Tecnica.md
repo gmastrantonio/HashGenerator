@@ -23,7 +23,7 @@ HashGenerator.sln
 │   ├─ Engine/                   FolderHasher, FolderComparer
 │   ├─ Models/                   FileHashResult, FolderHashResult, ComparisonItem/Result
 │   ├─ Progress/                 ScanProgress, ProgressTracker, SyncProgress
-│   ├─ Export/                   ResultExporter (CSV / JSON / testo)
+│   ├─ Export/                   ResultExporter (CSV / JSON / testo), CsaExporter (documento CSA xlsx)
 │   ├─ Mvvm/                     ObservableObject, RelayCommand, AsyncRelayCommand
 │   ├─ Services/                 IDialogService, IClipboardService, IUiDispatcher
 │   ├─ ViewModels/               Main, Settings, HashTab, CompareTab, OperationRunner, righe
@@ -175,6 +175,28 @@ evitando migliaia di notifiche di collezione.
 
 Il formato è scelto dall'estensione del file scelto nel dialogo di salvataggio. L'esportazione
 include **tutte** le righe del risultato, non solo quelle visibili con i filtri correnti.
+
+### 7.1 Documento CSA (`CsaExporter`)
+
+Compila un documento CSA esistente (xlsx) con i file `Added` e `Modified` del confronto:
+scheda `Processi Utente`, colonne C (percorso di esecuzione), D (nome file), E (SHA-256), dalla riga 6
+(la riga 5 è della patch). Comando: `CompareTabViewModel.ExportCsaCommand` (pulsante *Esporta CSA…*).
+
+* **Righe** (`BuildRows`): ordine del confronto. Hash = `NewHash` se il confronto è SHA-256 e l'ha
+  calcolato, altrimenti SHA-256 calcolato sul file della cartella nuova (gli aggiunti, e i modificati
+  per dimensione diversa, non hanno hash). Eseguito in background con annullamento.
+* **Percorso** (`MapExecutionPath`): il primo segmento `app_vassallo` → `C:\Vassallo`, `app_temp` → `C:\temp`,
+  confronto case-insensitive, sottocartelle mantenute. Nessuna regola → percorso relativo, `PathMapped = false`
+  (l'interfaccia lo segnala). Le regole sono in `PathRules`.
+* **Scrittura** (`WriteToWorkbook`): nessuna libreria esterna. Il pacchetto xlsx (zip) viene aperto con
+  `System.IO.Compression` e si riscrive **solo** l'XML del foglio, trovato per nome tramite
+  `workbook.xml` + relazioni: ActiveX, commenti, grafici, stili e stringhe condivise restano intatti.
+  - valori di C:E dalla riga 6 cancellati, attributo `s` (stile) mantenuto;
+  - celle scritte come `inlineStr` con lo stile delle celle di riga 6; righe e celle mancanti create in ordine;
+    `spans` rimosso dove si aggiungono celle; `dimension` estesa;
+  - se si cancella una formula, `calcChain.xml` viene rimosso (relazione e content type compresi): Excel lo ricostruisce.
+  - si lavora su una copia temporanea e si sostituisce l'originale solo alla fine: se il file è aperto in Excel
+    (`IOException`) o la scheda manca, l'originale non viene toccato.
 
 ## 8. Build, test, pubblicazione
 

@@ -70,11 +70,14 @@ public sealed class FakeDialogService : IDialogService
 {
     public string? FolderToPick { get; set; }
     public string? SaveFileToPick { get; set; }
+    public string? OpenFileToPick { get; set; }
     public List<(string Title, string Message, MessageKind Kind)> Messages { get; } = new();
 
     public string? PickFolder(string title, string? initialFolder) => FolderToPick;
 
     public string? PickSaveFile(string title, string suggestedFileName, string filter) => SaveFileToPick;
+
+    public string? PickOpenFile(string title, string filter) => OpenFileToPick;
 
     public void ShowMessage(string title, string message, MessageKind kind) => Messages.Add((title, message, kind));
 }
