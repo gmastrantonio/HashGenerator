@@ -66,6 +66,19 @@ internal sealed class WpfDialogService : IDialogService
         return ok == true ? dialog.FileName : null;
     }
 
+    public string? PickOpenFile(string title, string filter)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = title,
+            Filter = filter,
+            CheckFileExists = true
+        };
+
+        bool? ok = Owner is null ? dialog.ShowDialog() : dialog.ShowDialog(Owner);
+        return ok == true ? dialog.FileName : null;
+    }
+
     public void ShowMessage(string title, string message, MessageKind kind)
     {
         var dialog = new MessageDialog(title, message, kind);

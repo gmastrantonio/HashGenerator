@@ -318,12 +318,15 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                      ToolTip="Filtra per percorso" />
                             <Button Grid.Column="1" Content="Copia percorsi" Margin="8,0,0,0" Command="{Binding CopyCommand}" />
                             <Button Grid.Column="2" Content="Esporta…" Margin="8,0,0,0" Command="{Binding ExportCommand}" />
-                            <Button Grid.Column="3" Content="Pulisci" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
+                            <Button Grid.Column="3" Content="Esporta CSA…" Margin="8,0,0,0" Command="{Binding ExportCsaCommand}"
+                                    ToolTip="Scrive i file aggiunti e modificati nel documento CSA (scheda &quot;Processi Utente&quot;, dalla riga 6)" />
+                            <Button Grid.Column="4" Content="Pulisci" Margin="8,0,0,0" Command="{Binding ClearCommand}" />
                         </Grid>
 
                         <!-- Risultati -->

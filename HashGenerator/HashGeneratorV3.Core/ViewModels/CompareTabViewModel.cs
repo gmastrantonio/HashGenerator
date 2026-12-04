@@ -47,6 +47,7 @@ public sealed class CompareTabViewModel : ObservableObject
         SwapCommand = new RelayCommand(Swap, () => !_runner.IsBusy);
         CompareCommand = new AsyncRelayCommand(CompareAsync, CanCompare);
         ExportCommand = new RelayCommand(Export, () => _result is not null && !_runner.IsBusy);
+        ExportCsaCommand = new AsyncRelayCommand(ExportCsaAsync, () => _result is not null && !_runner.IsBusy);
         CopyCommand = new RelayCommand(CopyPaths, () => _visibleRows.Count > 0);
         ClearCommand = new RelayCommand(Clear, () => _result is not null && !_runner.IsBusy);
 
@@ -58,6 +59,7 @@ public sealed class CompareTabViewModel : ObservableObject
     public RelayCommand SwapCommand { get; }
     public AsyncRelayCommand CompareCommand { get; }
     public RelayCommand ExportCommand { get; }
+    public AsyncRelayCommand ExportCsaCommand { get; }
     public RelayCommand CopyCommand { get; }
     public RelayCommand ClearCommand { get; }
 
@@ -160,6 +162,7 @@ public sealed class CompareTabViewModel : ObservableObject
         SwapCommand.RaiseCanExecuteChanged();
         CompareCommand.RaiseCanExecuteChanged();
         ExportCommand.RaiseCanExecuteChanged();
+        ExportCsaCommand.RaiseCanExecuteChanged();
         ClearCommand.RaiseCanExecuteChanged();
     }
 
@@ -286,6 +289,50 @@ public sealed class CompareTabViewModel : ObservableObject
         {
             _dialogs.ShowMessage("Esportazione non riuscita", ex.Message, MessageKind.Error);
         }
+    }
+
+    /// <summary>
+    /// Scrive i file aggiunti e modificati nel documento CSA scelto dall'utente
+    /// (scheda "Processi Utente", dalla riga 6). Vedi <see cref="CsaExporter"/>.
+    /// </summary>
+    private async Task ExportCsaAsync()
+    {
+        if (_result is null) return;
+        ComparisonResult result = _result;
+
+        if (result.AddedCount + result.ModifiedCount == 0)
+        {
+            _dialogs.ShowMessage("Esporta CSA", "Il confronto non ha file aggiunti o modificati da esportare.", MessageKind.Information);
+            return;
+        }
+
+        string? path = _dialogs.PickOpenFile("Scegli il documento CSA da compilare", "Excel (*.xlsx)|*.xlsx");
+        if (string.IsNullOrEmpty(path)) return;
+
+        IReadOnlyList<CsaRow> rows = Array.Empty<CsaRow>();
+        OperationOutcome outcome = await _runner.RunAsync(
+            "Esportazione CSA in corso…",
+            (_, token) => Task.Run(() =>
+            {
+                rows = CsaExporter.BuildRows(result, token);
+                token.ThrowIfCancellationRequested();
+                CsaExporter.WriteToWorkbook(path, rows);
+            }, token));
+
+        if (outcome != OperationOutcome.Completed) return;
+
+        _runner.SetStatus($"CSA aggiornato: {rows.Count:N0} file scritti in {Path.GetFileName(path)}");
+
+        string[] unmapped = rows.Where(r => !r.PathMapped).Select(r => r.ExecutionPath).ToArray();
+        string message = $"{rows.Count:N0} file scritti nella scheda \"{CsaExporter.SheetName}\" " +
+                         $"(righe {CsaExporter.FirstDataRow}–{CsaExporter.FirstDataRow + rows.Count - 1}).";
+        if (unmapped.Length > 0)
+        {
+            message += "\n\nPercorsi fuori da app_vassallo e app_temp, scritti come percorso relativo da correggere a mano:\n" +
+                       string.Join("\n", unmapped.Take(15)) +
+                       (unmapped.Length > 15 ? $"\n… e altri {unmapped.Length - 15}" : string.Empty);
+        }
+        _dialogs.ShowMessage("Esporta CSA", message, unmapped.Length > 0 ? MessageKind.Warning : MessageKind.Information);
     }
 
     private void Clear()
