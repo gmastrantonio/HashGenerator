@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <Configurations>Debug;DebugQ16;DebugQ16-HDRI;DebugQ8;OpenMP-ReleaseQ16;OpenMP-ReleaseQ16-HDRI;OpenMP-ReleaseQ8;Release;ReleaseQ16;ReleaseQ16-HDRI;ReleaseQ8;TestQ16;TestQ16-HDRI;TestQ8</Configurations>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
+  </ItemGroup>
+</Project>

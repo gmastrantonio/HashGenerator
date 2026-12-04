@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    Versione di .NET dei progetti V3 (Core, App WPF, Test): modificare SOLO qui.
+      net8.0   -> Visual Studio 2022 (consigliato finche' non si passa a VS 2026)
+      net9.0   -> Visual Studio 2022 17.12 o successivo
+      net10.0  -> Visual Studio 2026 (18.0) o successivo, oppure SDK .NET 10 da riga di comando
+    Nota: .NET 8 e .NET 9 escono dal supporto il 10/11/2026; .NET 10 e' la versione LTS corrente.
+  -->
+  <PropertyGroup>
+    <HgTfm>net8.0</HgTfm>
+    <!-- CS1668: percorso inesistente nella variabile d'ambiente LIB della macchina (non dipende dal progetto) -->
+    <NoWarn>$(NoWarn);CS1668</NoWarn>
+  </PropertyGroup>
+</Project>
