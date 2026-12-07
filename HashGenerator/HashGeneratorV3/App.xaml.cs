@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
+using ControlzEx.Theming;
 using HashGeneratorV3.Core.Services;
 using HashGeneratorV3.Core.ViewModels;
 using HashGeneratorV3.Services;
@@ -12,6 +14,8 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        ApplyTheme();
+
         DispatcherUnhandledException += OnUnhandledException;
 
         var dialogs = new WpfDialogService();
@@ -21,6 +25,22 @@ public partial class App : Application
         dialogs.Owner = window;
         MainWindow = window;
         window.Show();
+    }
+
+    /// <summary>Tema MahApps scuro con l'accento indaco storico dell'app; se la generazione fallisce resta Dark.Blue.</summary>
+    private void ApplyTheme()
+    {
+        try
+        {
+            var accent = (Color)ColorConverter.ConvertFromString("#7C8CFF");
+            Theme? theme = RuntimeThemeGenerator.Current.GenerateRuntimeTheme(ThemeManager.BaseColorDark, accent);
+            if (theme is not null)
+                ThemeManager.Current.ChangeTheme(this, theme);
+        }
+        catch
+        {
+            // Solo estetica: resta il tema di App.xaml.
+        }
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

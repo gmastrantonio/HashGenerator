@@ -7,7 +7,7 @@ Versione documento: 1.0 – riferita a HashGenerator V3.0.0
 HashGenerator V3 calcola l'impronta (hash) dei file di una cartella e confronta due cartelle
 ("vecchia" e "nuova") per individuare file **modificati**, **aggiunti**, **rimossi** o **illeggibili**.
 È la riscrittura completa in **WPF** del progetto `HashGeneratorV2` (Windows Forms), con motore
-ottimizzato, test automatici e interfaccia in tema scuro. Il codice V2 e il progetto VB originale
+ottimizzato, test automatici e interfaccia **MahApps.Metro** in tema scuro. Il codice V2 e il progetto VB originale
 restano nella soluzione, invariati.
 
 ## 2. Struttura della soluzione
@@ -29,10 +29,10 @@ HashGenerator.sln
 │   ├─ ViewModels/               Main, Settings, HashTab, CompareTab, OperationRunner, righe
 │   └─ Utilities/                ByteSize
 ├─ HashGeneratorV3/              applicazione WPF (net8.0-windows): solo View e servizi di piattaforma
-│   ├─ Themes/DarkTheme.xaml     palette e stili di tutti i controlli
-│   ├─ MainWindow.xaml(.cs)      finestra unica con due schede
-│   ├─ MessageDialog.xaml(.cs)   dialogo messaggi in tema scuro
-│   └─ Services/WpfServices.cs   dialoghi cartella/file, appunti, dispatcher, barra titolo scura
+│   ├─ Themes/AppTheme.xaml      colori degli stati e ritocchi agli stili MahApps.Metro
+│   ├─ MainWindow.xaml(.cs)      finestra unica (MetroWindow) con due schede
+│   ├─ MessageDialog.xaml(.cs)   dialogo messaggi (MetroWindow con icona per tipo)
+│   └─ Services/WpfServices.cs   dialoghi cartella/file, appunti, dispatcher
 ├─ HashGeneratorV3.Tests/        test xUnit (net8.0)
 └─ docs/                         questa documentazione, manuale, piano di test
 ```
@@ -130,31 +130,41 @@ avviare finestre, e il progetto WPF resta sottile (XAML + implementazioni dei se
   hash/dimensioni/date di entrambi i lati (null se assenti o non calcolati), `Error`.
 * `ComparisonResult` – elementi, conteggi per stato, `HasDifferences`, `FilesHashed`, `BytesHashed`, durata.
 
-## 6. Interfaccia e tema scuro
+## 6. Interfaccia (MahApps.Metro)
 
-Finestra unica: intestazione, pannello **Impostazioni** a sinistra (condiviso), due **schede** a
-destra, barra di stato con progresso e *Annulla*. La barra del titolo è scura su Windows 10 20H1+ /
-Windows 11 (`DwmSetWindowAttribute`); su versioni precedenti resta chiara senza altri effetti.
+L'interfaccia usa **MahApps.Metro 2.4** (pacchetto NuGet `MahApps.Metro`) e le icone
+**MahApps.Metro.IconPacks.Material**. Sono le uniche dipendenze esterne e riguardano solo il
+progetto WPF: `Core` e i test non le usano.
 
-Il tema (`Themes/DarkTheme.xaml`) è scritto con template propri per Button, TextBox, CheckBox,
-ComboBox, TabControl, DataGrid, ScrollBar, ProgressBar, ToolTip e menu contestuali, **senza**
-API sperimentali. Gli override dei colori di sistema (`SystemColors.*BrushKey`) scurivano anche le
-parti non ritemplate (angolo delle scrollbar, tooltip).
+Finestra unica (`MetroWindow`): barra del titolo nel colore d'accento con icona e versione a destra,
+pannello **Impostazioni** a sinistra (condiviso), due **schede** a destra con sottolineatura della
+scheda attiva, barra di stato con progresso e *Annulla*. Anche `MessageDialog` è una `MetroWindow`:
+icona e bagliore del bordo cambiano con il tipo di messaggio (informazione, avviso, errore).
 
-| Token | Valore | Uso |
+* **Tema** – in `App.xaml` si caricano `Controls.xaml`, `Fonts.xaml` e il tema `Dark.Blue`; in
+  `App.OnStartup` il tema viene rigenerato con `RuntimeThemeGenerator` (base *Dark*, accento indaco
+  `#7C8CFF`, il colore storico dell'app). Se la generazione fallisce resta `Dark.Blue`.
+* **Stili** (`Themes/AppTheme.xaml`) – stili impliciti *basati* su quelli MahApps
+  (`MahApps.Styles.Button`, `.TextBox`, `.ComboBox`, `.TabItem`, `.DataGrid*`, `.ProgressBar`,
+  `.ToolTip`): niente maiuscolo forzato su pulsanti e intestazioni di colonna, altezze uniformi
+  (32 px), impostazioni comuni delle tabelle. `PrimaryButton` usa `MahApps.Styles.Button.Square.Accent`;
+  le ricerche usano `MahApps.Styles.TextBox.Search` con pulsante di cancellazione. Restano propri
+  solo i *chip* (`ChipCheckBox`) e gli stili di colonna (`PathText`, `RightText`, `MonoText`).
+* **Colori** – sfondi, bordi e testi vengono dalle risorse dinamiche MahApps
+  (`MahApps.Brushes.Gray1…10`, `ThemeForeground`, `Accent`…). Sono definiti in proprio solo i colori
+  degli stati del confronto:
+
+| Risorsa | Valore | Uso |
 |---|---|---|
-| `BgBase` | `#14171D` | sfondo finestra |
-| `BgPanel` | `#1A1E26` | pannelli, intestazione, barra di stato |
-| `BgRaised` | `#232835` | pulsanti, intestazioni tabella, popup |
-| `BgInput` | `#11141A` | caselle di testo |
-| `Border` / `BorderStrong` | `#2E3543` / `#444E62` | bordi |
-| `TextPrimary` / `TextSecondary` | `#E7EAF1` / `#9AA3B5` | testo |
-| `Accent` | `#7C8CFF` | azione principale, focus, selezione |
-| `Identical` | `#62C48E` | stato identico |
-| `Modified` | `#F2B35E` | stato modificato |
-| `Added` | `#4FC3E0` | stato aggiunto |
-| `Removed` | `#F07C7C` | stato rimosso |
-| `Error` | `#C792EA` | stato errore |
+| `IdenticalBrush` | `#62C48E` | stato identico |
+| `ModifiedBrush` | `#F2B35E` | stato modificato, messaggi di avviso |
+| `AddedBrush` | `#4FC3E0` | stato aggiunto |
+| `RemovedBrush` | `#F07C7C` | stato rimosso, messaggi di errore |
+| `ErrorBrush` | `#C792EA` | stato errore |
+
+Le righe del confronto hanno una tinta trasparente dello stesso colore (`*TintBrush`); la selezione
+è quella di MahApps (sulle celle). `SatelliteResourceLanguages=it` evita di copiare nell'output le
+risorse delle altre lingue delle librerie.
 
 Gli stati sono distinguibili anche **senza colore** (etichetta testuale nella colonna *Stato*).
 Le tabelle usano virtualizzazione di righe e colonne: restano fluide con centinaia di migliaia di righe.

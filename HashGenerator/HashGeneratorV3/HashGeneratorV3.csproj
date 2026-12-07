@@ -12,9 +12,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>3.0.0</Version>
     <AssemblyTitle>HashGenerator V3</AssemblyTitle>
     <Product>HashGenerator</Product>
+    <!-- Solo le risorse in italiano delle librerie (MahApps ne include altre lingue) -->
+    <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +24,11 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MahApps.Metro" Version="2.4.10" />
+    <PackageReference Include="MahApps.Metro.IconPacks.Material" Version="6.2.1" />
   </ItemGroup>
 
 </Project>

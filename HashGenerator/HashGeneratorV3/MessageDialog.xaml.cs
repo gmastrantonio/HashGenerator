@@ -1,11 +1,12 @@
 using System.Windows;
 using System.Windows.Media;
 using HashGeneratorV3.Core.Services;
-using HashGeneratorV3.Services;
+using MahApps.Metro.Controls;
+using MahApps.Metro.IconPacks;
 
 namespace HashGeneratorV3;
 
-public partial class MessageDialog : Window
+public partial class MessageDialog : MetroWindow
 {
     public MessageDialog(string title, string message, MessageKind kind)
     {
@@ -15,15 +16,19 @@ public partial class MessageDialog : Window
         TitleText.Text = title;
         MessageText.Text = message;
 
-        string brushKey = kind switch
+        (PackIconMaterialKind icon, string? brushKey) = kind switch
         {
-            MessageKind.Error => "RemovedBrush",
-            MessageKind.Warning => "ModifiedBrush",
-            _ => "AccentBrush"
+            MessageKind.Error => (PackIconMaterialKind.AlertCircleOutline, "RemovedBrush"),
+            MessageKind.Warning => (PackIconMaterialKind.AlertOutline, "ModifiedBrush"),
+            _ => (PackIconMaterialKind.InformationOutline, (string?)null)
         };
-        KindBar.Background = (Brush)FindResource(brushKey);
-
-        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
+        KindIcon.Kind = icon;
+        if (brushKey is not null)
+        {
+            var brush = (Brush)FindResource(brushKey);
+            KindIcon.Foreground = brush;
+            GlowBrush = brush;
+        }
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e) => Close();
