@@ -7,7 +7,7 @@ Strumento per calcolare gli hash dei file di una cartella e confrontare due cart
 |---|---|
 | `HashGenerator/WindowsApplication1` | Versione originale (VB) |
 | `HashGenerator/HashGeneratorV2` | Versione WinForms |
-| **`HashGenerator/HashGeneratorV3`** | **Versione WPF, tema scuro, motore ottimizzato** |
+| **`HashGenerator/HashGeneratorV3`** | **Versione WPF (MahApps.Metro), tema scuro, motore ottimizzato** |
 | `HashGenerator/HashGeneratorV3.Core` | Motore (hash, scansione, confronto, export) e ViewModel |
 | `HashGenerator/HashGeneratorV3.Tests` | Test automatici xUnit |
 

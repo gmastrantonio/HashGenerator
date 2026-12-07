@@ -8,6 +8,8 @@
   -->
   <PropertyGroup>
     <HgTfm>net8.0</HgTfm>
+    <!-- Versione comune di app e Core (mostrata nella barra del titolo) -->
+    <Version>3.0.0</Version>
     <!-- CS1668: percorso inesistente nella variabile d'ambiente LIB della macchina (non dipende dal progetto) -->
     <NoWarn>$(NoWarn);CS1668</NoWarn>
   </PropertyGroup>

@@ -86,27 +86,3 @@ internal sealed class WpfDialogService : IDialogService
         dialog.ShowDialog();
     }
 }
-
-internal static class DarkTitleBar
-{
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
-    /// <summary>Attiva la barra del titolo scura (Windows 10 20H1+ / Windows 11). Fallisce in silenzio altrove.</summary>
-    public static void Apply(Window window)
-    {
-        try
-        {
-            IntPtr handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
-            if (handle == IntPtr.Zero) return;
-
-            int on = 1;
-            _ = DwmSetWindowAttribute(handle, 20, ref on, sizeof(int)); // DWMWA_USE_IMMERSIVE_DARK_MODE
-            _ = DwmSetWindowAttribute(handle, 19, ref on, sizeof(int)); // valore usato dalle prime build Windows 10
-        }
-        catch
-        {
-            // Solo estetica: ignorare.
-        }
-    }
-}

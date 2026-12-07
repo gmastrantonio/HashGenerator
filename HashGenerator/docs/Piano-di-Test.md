@@ -21,7 +21,7 @@ Totale: 108 metodi di test (le `Theory` generano più esecuzioni, quindi i casi 
 
 ### Non coperto dai test automatici
 Aspetto grafico, layout, template del tema, binding XAML, drag & drop, dialoghi di sistema,
-barra del titolo scura: richiedono una sessione Windows interattiva → checklist §2.
+tema MahApps.Metro: richiedono una sessione Windows interattiva → checklist §2.
 
 ## 2. Checklist di collaudo manuale (UI WPF)
 
@@ -29,7 +29,7 @@ Eseguire su Windows 10/11 con la build Release. Segnare ✔ / ✘.
 
 **Avvio e aspetto**
 - [ ] L'app si avvia senza errori; icona in barra e nella finestra.
-- [ ] Sfondo scuro uniforme; barra del titolo scura (Win10 20H1+/Win11).
+- [ ] Sfondo scuro uniforme; barra del titolo MahApps nel colore d'accento indaco con la versione (v3.0.0) a destra.
 - [ ] Nessun elemento "chiaro" residuo: menu a tendina, scrollbar (anche l'angolo), tooltip, menu contestuale delle caselle di testo, dialoghi.
 - [ ] Testo leggibile ovunque; focus da tastiera visibile (Tab).
 - [ ] Ridimensionamento fino a 1000×620 senza tagli; a 150% di scalatura DPI senza sovrapposizioni.

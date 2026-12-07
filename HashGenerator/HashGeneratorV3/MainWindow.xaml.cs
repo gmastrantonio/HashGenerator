@@ -1,16 +1,15 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using HashGeneratorV3.Services;
+using MahApps.Metro.Controls;
 
 namespace HashGeneratorV3;
 
-public partial class MainWindow : Window
+public partial class MainWindow : MetroWindow
 {
     public MainWindow()
     {
         InitializeComponent();
-        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
     }
 
     // Trascinamento di una cartella (o di un file: si usa la sua cartella) sulle caselle di percorso.
